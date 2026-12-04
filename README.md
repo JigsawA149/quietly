@@ -21,15 +21,22 @@ Made by Jigyasa Ahuja.
 - Focus timer (25 / 5 / 15 minutes, adjustable) that keeps running while you use the rest of the app,
   with a gentle chime when it ends (and an optional desktop notification)
 - Daily intention, habits that reset each day, tasks, brain dump
-- A gentle plan for the day with editable blocks
+- Tasks for any day: a "Plan ahead" window with a week strip and a date picker. Unfinished tasks
+  carry over to today with a small "carried over" note, and future tasks stay out of the way
+  until their day
+- A gentle plan for the day with editable blocks (any minute) and an optional reminder on each
+  block: a bell turns on a notification and a short alarm sound at that time, every day.
+  Reminders only ring while Quietly is open, in a tab or as the installed app
 - Sound mixer: synthesised rain, brown noise and forest, plus nine real recordings,
   and your own audio files (kept in your browser only). A button saves all the recordings
   on your device so they keep playing without internet
 - A small round sound button in the corner (animated bars while sound plays) with play/pause
   and an overall volume; open the full mixer when you want more
-- A calm Stats window: focus minutes for the last seven days, your current streak and a
+- A calm Stats window: focus minutes and habits for the last seven days, your current streaks and a
   total, kept only on your device and easy to clear
 - A short "How Quietly works" note explaining that nothing leaves your device
+- A one-time "What's new" window after major updates (it remembers on your device that you have seen it;
+  new visitors do not see it)
 - 9 colour themes, 19 background photos and five slowly moving scenes (aurora, fireflies, rain, snow, embers);
   the "Auto" theme adapts the colours to the background. Moving scenes pause when the tab is hidden and
   stay still if your system asks for reduced motion

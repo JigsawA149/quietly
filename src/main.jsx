@@ -268,6 +268,74 @@ function habitStreak(log) {
   return n
 }
 
+const taskDayKey = task => task.date || (task.createdAt ? localDateKey(new Date(task.createdAt)) : null)
+const visibleToday = (tasks, today) => tasks.filter(task => { const day = taskDayKey(task) || today; return day === today || (day < today && !task.completed) })
+const carriedFrom = (task, today) => { const day = taskDayKey(task); return day && day < today && !task.completed ? day : null }
+
+function PlanAheadDialog({ tasks, today, onAdd, onToggle, onDelete, onClose }) {
+  const { t, locale } = useI18n()
+  const ref = useRef(null)
+  const [selected, setSelected] = useState(today)
+  const [weekStart, setWeekStart] = useState(today)
+  const [draft, setDraft] = useState('')
+  useEffect(() => {
+    ref.current?.focus()
+    const handler = event => { if (event.key === 'Escape') onClose() }
+    window.addEventListener('keydown', handler)
+    return () => window.removeEventListener('keydown', handler)
+  }, [onClose])
+  const dateOf = key => new Date(`${key}T12:00:00`)
+  const shift = (key, n) => { const d = dateOf(key); d.setDate(d.getDate() + n); return localDateKey(d) }
+  const fmt = (key, options) => { try { return new Intl.DateTimeFormat(locale, options).format(dateOf(key)) } catch { return key } }
+  const forDay = key => (key === today ? visibleToday(tasks, today) : tasks.filter(task => (taskDayKey(task) || today) === key))
+  const days = Array.from({ length: 7 }, (_, i) => shift(weekStart, i))
+  const list = forDay(selected)
+  const ordered = [...list.filter(task => !task.completed), ...list.filter(task => task.completed)]
+  const isPast = selected < today
+  const submit = event => { event.preventDefault(); const text = draft.trim(); if (!text || isPast) return; onAdd(text, selected); setDraft('') }
+  return <div className="dialog-backdrop" onMouseDown={event => { if (event.target === event.currentTarget) onClose() }}>
+    <section className="tasks-dialog ahead-dialog" ref={ref} tabIndex={-1} style={{ outline: 'none' }} role="dialog" aria-modal="true" aria-labelledby="ahead-dialog-title">
+      <div className="dialog-topline"><div className="panel-label">{t('ahead.label')}</div><button type="button" className="dialog-close" onClick={onClose} aria-label={t('ahead.close')}>×</button></div>
+      <h2 id="ahead-dialog-title">{t('ahead.title')}</h2><p className="dialog-description">{t('ahead.desc')}</p>
+      <div className="ahead-nav">
+        <button type="button" className="ahead-arrow" onClick={() => setWeekStart(shift(weekStart, -7))} aria-label={t('ahead.prevWeek')}>‹</button>
+        <div className="ahead-strip">
+          {days.map(key => {
+            const open = forDay(key).some(task => !task.completed)
+            return <button type="button" key={key} className={`ahead-day ${key === selected ? 'selected' : ''} ${key === today ? 'today' : ''}`} onClick={() => setSelected(key)} aria-pressed={key === selected}>
+              <span>{fmt(key, { weekday: 'short' })}</span><b>{dateOf(key).getDate()}</b><i className="ahead-dot" style={{ opacity: open ? 1 : 0 }} />
+            </button>
+          })}
+        </div>
+        <button type="button" className="ahead-arrow" onClick={() => setWeekStart(shift(weekStart, 7))} aria-label={t('ahead.nextWeek')}>›</button>
+      </div>
+      <div className="ahead-date-row">
+        <span className="ahead-date-title">{selected === today ? t('ahead.today') : fmt(selected, { weekday: 'long', day: 'numeric', month: 'long' })}</span>
+        <input className="ahead-picker" type="date" value={selected} onChange={event => { const value = event.target.value; if (value) { setSelected(value); setWeekStart(value) } }} aria-label={t('ahead.pickDate')} />
+      </div>
+      {isPast
+        ? <p className="ahead-note">{t('ahead.pastNote')}</p>
+        : <form className="task-add-form inline-add" onSubmit={submit}>
+          <input value={draft} onChange={event => setDraft(event.target.value)} placeholder={t('ahead.placeholder')} maxLength={160} aria-label={t('ahead.placeholder')} />
+          <button type="submit" disabled={!draft.trim()} aria-label={t('list.add')}>+</button>
+        </form>}
+      <div className="ahead-list">
+        {ordered.length === 0 ? <p className="task-empty">{t('ahead.empty')}</p> : ordered.map(task => {
+          const from = selected === today ? carriedFrom(task, today) : null
+          return <div className={`task-row ${task.completed ? 'task-completed' : ''}`} key={task.id}>
+            <button className="task-check" type="button" onClick={() => onToggle(task.id)} aria-label={task.completed ? t('list.markUndone') : t('list.markDone')}>{task.completed ? '✓' : ''}</button>
+            <span className="task-text">{task.text}{from && <small className="task-carried" title={t('tasks.carriedFrom', { date: fmt(from, { weekday: 'short', day: 'numeric', month: 'short' }) })}>↪ {t('tasks.carried')}</small>}</span>
+            <div className="task-controls"><button type="button" className="task-control task-delete" onClick={() => onDelete(task.id)} title={t('list.delete')} aria-label={t('list.delete')}>×</button></div>
+          </div>
+        })}
+      </div>
+      <div className="tasks-dialog-footer"><span />
+        <button type="button" className="close-dialog-button" onClick={onClose}>{t('dialog.done')}</button>
+      </div>
+    </section>
+  </div>
+}
+
 function StatsDialog({ pomo, habitLog, habitsNow, onClearHabits, onClose }) {
   const { t, locale } = useI18n()
   const ref = useRef(null)
@@ -331,6 +399,33 @@ function StatsDialog({ pomo, habitLog, habitsNow, onClearHabits, onClose }) {
   </div>
 }
 
+// To announce a new update: change `id` and `points` below, and add the texts
+// (new.<point>.title and new.<point>.text) to every language in i18n.js.
+// People who already use Quietly see the window once; brand-new visitors do not.
+const RELEASE = { id: '2026-12-plan', points: ['planahead', 'reminders', 'minutes'] }
+const HAD_DATA_AT_START = (() => { try { return Object.keys(localStorage).some(key => key.startsWith('quietly_v2_')) } catch { return false } })()
+
+function WhatsNewDialog({ onClose }) {
+  const { t } = useI18n()
+  const ref = useRef(null)
+  useEffect(() => {
+    ref.current?.focus()
+    const handler = event => { if (event.key === 'Escape') onClose() }
+    window.addEventListener('keydown', handler)
+    return () => window.removeEventListener('keydown', handler)
+  }, [onClose])
+  return <div className="dialog-backdrop" onMouseDown={event => { if (event.target === event.currentTarget) onClose() }}>
+    <section className="tasks-dialog about-dialog whatsnew-dialog" ref={ref} tabIndex={-1} style={{ outline: 'none' }} role="dialog" aria-modal="true" aria-labelledby="whatsnew-dialog-title">
+      <div className="dialog-topline"><div className="panel-label">{t('new.label')}</div><button type="button" className="dialog-close" onClick={onClose} aria-label={t('about.close')}>×</button></div>
+      <h2 id="whatsnew-dialog-title">{t('new.title')}</h2><p className="dialog-description">{t('new.desc')}</p>
+      <div className="about-points">
+        {RELEASE.points.map(name => <div className="about-point" key={name}><h3>{t(`new.${name}.title`)}</h3><p>{t(`new.${name}.text`)}</p></div>)}
+      </div>
+      <div className="tasks-dialog-footer"><span /><button type="button" className="close-dialog-button" onClick={onClose}>{t('new.gotit')}</button></div>
+    </section>
+  </div>
+}
+
 function AboutDialog({ onClose }) {
   const { t } = useI18n()
   const ref = useRef(null)
@@ -345,7 +440,7 @@ function AboutDialog({ onClose }) {
       <div className="dialog-topline"><div className="panel-label">{t('about.label')}</div><button type="button" className="dialog-close" onClick={onClose} aria-label={t('about.close')}>×</button></div>
       <h2 id="about-dialog-title">{t('about.title')}</h2><p className="dialog-description">{t('about.desc')}</p>
       <div className="about-points">
-        {[1, 2, 3, 4, 5].map(n => <div className="about-point" key={n}><h3>{t(`about.p${n}.title`)}</h3><p>{t(`about.p${n}.text`)}</p></div>)}
+        {[1, 2, 3, 4, 5, 6].map(n => <div className="about-point" key={n}><h3>{t(`about.p${n}.title`)}</h3><p>{t(`about.p${n}.text`)}</p></div>)}
       </div>
       <div className="tasks-dialog-footer"><a className="about-github" href="https://github.com/JigsawA149/quietly" target="_blank" rel="noopener noreferrer">{t('about.github')} ↗</a><button type="button" className="close-dialog-button" onClick={onClose}>{t('dialog.done')}</button></div>
     </section>
@@ -1158,7 +1253,7 @@ function GentlePlan() {
   </section>
 }
 
-function InlineList({ label, title, items, getText, isDone, sortDone = false, rowClass = '', doneClass = '', onAdd, onToggle, onEdit, onDelete, onClearDone, placeholder, empty, maxLength, footer }) {
+function InlineList({ label, title, items, getText, isDone, sortDone = false, rowClass = '', doneClass = '', onAdd, onToggle, onEdit, onDelete, onClearDone, onOpenPlan, getNote, placeholder, empty, maxLength, footer }) {
   const { t } = useI18n()
   const [confirmingClear, setConfirmingClear] = useState(false)
   const [draft, setDraft] = useState('')
@@ -1179,7 +1274,7 @@ function InlineList({ label, title, items, getText, isDone, sortDone = false, ro
         <button className="task-check" type="button" onClick={() => onToggle(item.id)} aria-label={isDone(item) ? t('list.markUndone') : t('list.markDone')}>{isDone(item) ? '✓' : ''}</button>
         {editingId === item.id
           ? <input className="task-edit-input" value={editText} onChange={event => setEditText(event.target.value)} onKeyDown={event => { if (event.key === 'Enter') saveEdit(item.id); if (event.key === 'Escape') setEditingId(null) }} autoFocus aria-label={t('list.edit')} />
-          : <span className="task-text">{getText(item)}</span>}
+          : <span className="task-text">{getText(item)}{getNote && getNote(item)}</span>}
         <div className="task-controls">
           {editingId === item.id
             ? <button type="button" className="task-control" onClick={() => saveEdit(item.id)} title={t('list.save')}>✓</button>
@@ -1189,6 +1284,7 @@ function InlineList({ label, title, items, getText, isDone, sortDone = false, ro
       </div>)}
     </div>
     <div className="inline-footer"><span className="inline-count">{footer}</span>
+      {onOpenPlan && <button type="button" className="stats-link" onClick={onOpenPlan}>{t('tasks.planAhead')}</button>}
       {onClearDone && items.some(isDone) && (confirmingClear
         ? <span className="stats-confirm"><span>{t('tasks.clearDoneAsk')}</span><button type="button" className="stats-link stats-link-danger" onClick={() => { onClearDone(); setConfirmingClear(false) }}>{t('tasks.clearDoneYes')}</button><button type="button" className="stats-link" onClick={() => setConfirmingClear(false)}>{t('tasks.clearDoneNo')}</button></span>
         : <button type="button" className="stats-link" onClick={() => setConfirmingClear(true)}>{t('tasks.clearDone')}</button>)}
@@ -1252,6 +1348,16 @@ function App() {
   const [themeOpen, setThemeOpen] = useState(false)
   const [aboutOpen, setAboutOpen] = useState(false)
   const [statsOpen, setStatsOpen] = useState(false)
+  const [aheadOpen, setAheadOpen] = useState(false)
+  const [newOpen, setNewOpen] = useState(false)
+  const closeWhatsNew = () => { writeStored('seen-release', RELEASE.id); setNewOpen(false) }
+  useEffect(() => {
+    const seen = readStored('seen-release', null).value
+    if (seen === RELEASE.id) return
+    if (seen == null && !HAD_DATA_AT_START) { writeStored('seen-release', RELEASE.id); return }
+    const timer = setTimeout(() => setNewOpen(true), 900)
+    return () => clearTimeout(timer)
+  }, [])
   const [soundOpen, setSoundOpen] = useState(() => readStored('sound-expanded', false).value === true)
   const soundControl = useRef(null)
   const toggleSoundOpen = () => setSoundOpen(open => { writeStored('sound-expanded', !open); return !open })
@@ -1280,7 +1386,7 @@ function App() {
       if (event.ctrlKey || event.metaKey || event.altKey || event.repeat) return
       const el = event.target
       if (el && el.closest && el.closest('input, textarea, select, [contenteditable="true"]')) return
-      if (focusOpen || aboutOpen) return
+      if (focusOpen || aboutOpen || aheadOpen || newOpen) return
       const onControl = Boolean(el && el.closest && el.closest('button, a'))
       if (event.code === 'Space') { if (onControl || themeOpen || backgroundOpen || statsOpen) return; event.preventDefault(); openTimerRef.current() }
       else if (event.code === 'KeyB') { setThemeOpen(false); setStatsOpen(false); setBackgroundOpen(open => !open) }
@@ -1292,7 +1398,7 @@ function App() {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [focusOpen, themeOpen, backgroundOpen, aboutOpen, statsOpen])
+  }, [focusOpen, themeOpen, backgroundOpen, aboutOpen, statsOpen, aheadOpen, newOpen])
   useEffect(() => {
     const bars = { forest:'#102017', paper:'#ded2c0', midnight:'#182233', rose:'#2c222b', sage:'#222d27', amber:'#2d2319', lavender:'#272335', coastal:'#1f2c32' }
     const color = theme === 'auto' ? paletteForBackground(background).deep : (bars[theme] || bars.forest)
@@ -1336,9 +1442,16 @@ function App() {
     setSaveStatus(result.ok ? 'saved' : 'error')
   }
   const persistTasks = (next) => { setTasks(next); writeStored('tasks', next) }
-  const addTask = (text) => persistTasks([{ id: `${Date.now()}-${Math.random().toString(16).slice(2)}`, text, completed: false, createdAt: Date.now() }, ...tasks])
-  const clearCompletedTasks = () => persistTasks(tasks.filter(task => !task.completed))
-  const toggleTask = (id) => persistTasks(tasks.map(task => task.id === id ? { ...task, completed: !task.completed } : task))
+  const addTask = (text, date = today) => persistTasks([{ id: `${Date.now()}-${Math.random().toString(16).slice(2)}`, text, completed: false, createdAt: Date.now(), date }, ...tasks])
+  const shownTasks = visibleToday(tasks, today)
+  const dayLabel = key => { try { return new Intl.DateTimeFormat(i18n.locale, { weekday: 'short', day: 'numeric', month: 'short' }).format(new Date(`${key}T12:00:00`)) } catch { return key } }
+  const clearCompletedTasks = () => persistTasks(tasks.filter(task => !(task.completed && (taskDayKey(task) || today) <= today)))
+  const toggleTask = (id, keepDate = false) => persistTasks(tasks.map(task => {
+    if (task.id !== id) return task
+    const completed = !task.completed
+    const day = taskDayKey(task) || today
+    return { ...task, completed, date: completed && !keepDate && day < today ? today : day }
+  }))
   const editTask = (id, text) => persistTasks(tasks.map(task => task.id === id ? { ...task, text } : task))
   const deleteTask = (id) => persistTasks(tasks.filter(task => task.id !== id))
   const recordHabits = (list, day) => {
@@ -1381,7 +1494,7 @@ function App() {
       <div className="header-actions"><LanguageMenu /><button className="fullscreen-button" onClick={toggleFullscreen} aria-label={isFullscreen ? t('header.fullscreenExit') : t('header.fullscreenEnter')} title={`${isFullscreen ? t('header.fullscreenExit') : t('header.fullscreenEnter')} (F)`}><HeaderIcon name={isFullscreen ? 'fullscreen-exit' : 'fullscreen-enter'} /></button><button className="stats-button" onClick={() => { setThemeOpen(false); setBackgroundOpen(false); setStatsOpen(true) }} aria-label={t('stats.tip')} title={`${t('stats.tip')} (S)`}><HeaderIcon name="stats" /></button><button className="background-button" onClick={() => { setThemeOpen(false); setStatsOpen(false); setBackgroundOpen(true) }} aria-label={t('header.backgrounds')} title={`${t('header.backgroundsTip')} (B)`}><HeaderIcon name="backgrounds" /></button><button className="settings-button" onClick={() => { setBackgroundOpen(false); setStatsOpen(false); setThemeOpen(true) }} aria-label={t('header.themes')} title={`${t('header.themesTip')} (T)`}><HeaderIcon name="themes" /></button></div>
     </header>
     <section className="hero-row">
-      <Clock tasks={tasks} habits={habits} today={today} />
+      <Clock tasks={shownTasks} habits={habits} today={today} />
       <div className="hero-side">
         <QuoteOfTheDay />
         <InlineNote label={t('today.label')} title={t('today.title')} value={intention} onChange={handleIntentionChange} onClear={handleClear} placeholder={t('today.placeholder')} rows={2} maxLength={500} status={saveStatus} className="intention" />
@@ -1393,7 +1506,7 @@ function App() {
         <InlineList label={t('habits.label')} title={t('habits.title')} items={habits} getText={h => h.name} isDone={h => h.completedDate === today} rowClass="habit-row" doneClass="habit-done" onAdd={addHabit} onToggle={toggleHabit} onEdit={editHabit} onDelete={deleteHabit} placeholder={t('habits.placeholder')} empty={t('habits.empty')} maxLength={100} footer={t('habits.footer', { done: habits.filter(h => h.completedDate === today).length, total: habits.length })} />
       </div>
       <div className="dashboard-column dashboard-middle">
-        <InlineList label={t('tasks.label')} title={t('tasks.title')} items={tasks} getText={task => task.text} isDone={task => task.completed} sortDone doneClass="task-completed" onAdd={addTask} onToggle={toggleTask} onEdit={editTask} onDelete={deleteTask} onClearDone={clearCompletedTasks} placeholder={t('tasks.placeholder')} empty={t('tasks.empty')} maxLength={160} footer={t('tasks.footer', { left: tasks.filter(task => !task.completed).length, done: tasks.filter(task => task.completed).length })} />
+        <InlineList label={t('tasks.label')} title={t('tasks.title')} items={shownTasks} getText={task => task.text} getNote={task => { const from = carriedFrom(task, today); return from ? <small className="task-carried" title={t('tasks.carriedFrom', { date: dayLabel(from) })}>↪ {t('tasks.carried')}</small> : null }} isDone={task => task.completed} sortDone doneClass="task-completed" onAdd={text => addTask(text)} onToggle={id => toggleTask(id)} onEdit={editTask} onDelete={deleteTask} onClearDone={clearCompletedTasks} onOpenPlan={() => setAheadOpen(true)} placeholder={t('tasks.placeholder')} empty={t('tasks.empty')} maxLength={160} footer={t('tasks.footer', { left: shownTasks.filter(task => !task.completed).length, done: shownTasks.filter(task => task.completed).length })} />
         <InlineNote label={t('dump.label')} title={t('dump.title')} value={brainDump} onChange={handleBrainDumpChange} onClear={clearBrainDump} placeholder={t('dump.placeholder')} rows={5} status={brainDumpStatus} />
       </div>
       <div className="dashboard-column dashboard-right">
@@ -1402,8 +1515,10 @@ function App() {
     </section>
     <div className={`sound-bar ${soundOpen ? 'is-open' : 'is-collapsed'}`}><SoundMixer expanded={soundOpen} onToggleExpanded={toggleSoundOpen} controlRef={soundControl} /></div>
     <footer className="footer">{t('app.footer')}<div><button type="button" className="footer-link" onClick={() => setAboutOpen(true)}>{t('about.link')}</button></div></footer>
+    {aheadOpen && <PlanAheadDialog tasks={tasks} today={today} onAdd={addTask} onToggle={id => toggleTask(id, true)} onDelete={deleteTask} onClose={() => setAheadOpen(false)} />}
     {statsOpen && <StatsDialog pomo={pomo} habitLog={habitLog} habitsNow={habits.length} onClearHabits={clearHabitLog} onClose={() => setStatsOpen(false)} />}
     {aboutOpen && <AboutDialog onClose={() => setAboutOpen(false)} />}
+    {newOpen && <WhatsNewDialog onClose={closeWhatsNew} />}
     {focusOpen && <PomodoroDialog pomo={pomo} onClose={() => setFocusOpen(false)} />}
     {themeOpen && <ThemeDialog currentTheme={theme} onSelect={chooseTheme} onClose={() => setThemeOpen(false)} />}
     {backgroundOpen && <BackgroundDialog currentBackground={background} onSelect={chooseBackground} onClose={() => setBackgroundOpen(false)} />}

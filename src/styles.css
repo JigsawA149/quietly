@@ -865,5 +865,31 @@ body { font-family:'DM Sans','Noto Sans Devanagari','Kohinoor Devanagari','Devan
 .plan-notice { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:14px; padding:10px 13px; border:1px solid rgba(var(--gold-rgb),.45); border-radius:13px; background:rgba(var(--gold-rgb),.1); color:var(--cream); font-size:13px; }
 .plan-notice button { border:0; background:transparent; color:var(--muted); cursor:pointer; font-size:16px; line-height:1; padding:0 2px; }
 .plan-hint { margin:16px 0 0; color:var(--muted); font-size:12px; line-height:1.5; }
-/* time picker opens above the add-block row */
+
+/* v3.10.1 time picker opens above the add-block row */
 .gentle-plan .plan-blocks:has(.time-pop) { z-index:5; }
+
+/* v3.11 plan ahead window and carried-over tasks */
+.task-carried { display:block; margin-top:2px; color:var(--muted); font-size:11px; font-style:italic; opacity:.85; }
+.ahead-dialog { max-width:560px; overflow-y:auto; }
+.ahead-nav { display:flex; align-items:center; gap:6px; margin:18px 0 8px; }
+.ahead-arrow { flex:none; width:30px; height:30px; border:1px solid var(--border); border-radius:50%; background:transparent; color:var(--muted); font-size:18px; line-height:1; cursor:pointer; }
+.ahead-arrow:hover { color:var(--cream); border-color:rgba(var(--gold-rgb),.5); }
+.ahead-strip { flex:1; min-width:0; display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px; }
+.ahead-day { display:flex; flex-direction:column; align-items:center; gap:2px; padding:8px 0 6px; border:1px solid transparent; border-radius:12px; background:transparent; color:var(--muted); font:inherit; font-size:11px; cursor:pointer; }
+.ahead-day b { font-weight:500; font-size:16px; color:var(--cream); }
+.ahead-day:hover { background:rgba(255,255,255,.05); }
+.ahead-day.selected { border-color:rgba(var(--gold-rgb),.55); background:rgba(var(--gold-rgb),.1); }
+.ahead-day.today b { color:var(--gold); }
+.ahead-dot { display:block; width:4px; height:4px; border-radius:50%; background:var(--gold); margin-top:1px; }
+.ahead-date-row { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:10px 0 6px; }
+.ahead-date-title { font-family:'Playfair Display',serif; font-size:20px; color:var(--cream); }
+.ahead-picker { border:1px solid var(--border); border-radius:10px; background:rgba(255,255,255,.03); color:var(--cream); padding:6px 8px; font:inherit; font-size:12px; color-scheme:dark; }
+.app-shell[data-theme="paper"] .ahead-picker { color-scheme:light; }
+.ahead-list { margin-top:8px; min-height:80px; }
+.ahead-note { margin:10px 0 0; color:var(--muted); font-size:12px; line-height:1.5; }
+
+/* v3.12 What's new window */
+.whatsnew-dialog { max-width:440px; }
+
+.ahead-dialog .panel-label { text-transform: uppercase; }
