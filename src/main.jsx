@@ -272,12 +272,15 @@ const taskDayKey = task => task.date || (task.createdAt ? localDateKey(new Date(
 const visibleToday = (tasks, today) => tasks.filter(task => { const day = taskDayKey(task) || today; return day === today || (day < today && !task.completed) })
 const carriedFrom = (task, today) => { const day = taskDayKey(task); return day && day < today && !task.completed ? day : null }
 
-function PlanAheadDialog({ tasks, today, onAdd, onToggle, onDelete, onClose }) {
+function PlanAheadDialog({ tasks, today, onAdd, onToggle, onDelete, onMove, onClose }) {
   const { t, locale } = useI18n()
   const ref = useRef(null)
   const [selected, setSelected] = useState(today)
   const [weekStart, setWeekStart] = useState(today)
   const [draft, setDraft] = useState('')
+  const [moving, setMoving] = useState(null)
+  const movingTask = moving ? tasks.find(task => task.id === moving) : null
+  const moveTo = key => { if (!movingTask || key < today) return false; onMove(movingTask.id, key); setMoving(null); setSelected(key); if (!days.includes(key)) setWeekStart(key); return true }
   useEffect(() => {
     ref.current?.focus()
     const handler = event => { if (event.key === 'Escape') onClose() }
@@ -302,7 +305,7 @@ function PlanAheadDialog({ tasks, today, onAdd, onToggle, onDelete, onClose }) {
         <div className="ahead-strip">
           {days.map(key => {
             const open = forDay(key).some(task => !task.completed)
-            return <button type="button" key={key} className={`ahead-day ${key === selected ? 'selected' : ''} ${key === today ? 'today' : ''}`} onClick={() => setSelected(key)} aria-pressed={key === selected}>
+            return <button type="button" key={key} className={`ahead-day ${key === selected ? 'selected' : ''} ${key === today ? 'today' : ''}`} disabled={!!movingTask && key < today} onClick={() => { if (!moveTo(key)) setSelected(key) }} aria-pressed={key === selected}>
               <span>{fmt(key, { weekday: 'short' })}</span><b>{dateOf(key).getDate()}</b><i className="ahead-dot" style={{ opacity: open ? 1 : 0 }} />
             </button>
           })}
@@ -311,8 +314,9 @@ function PlanAheadDialog({ tasks, today, onAdd, onToggle, onDelete, onClose }) {
       </div>
       <div className="ahead-date-row">
         <span className="ahead-date-title">{selected === today ? t('ahead.today') : fmt(selected, { weekday: 'long', day: 'numeric', month: 'long' })}</span>
-        <input className="ahead-picker" type="date" value={selected} onChange={event => { const value = event.target.value; if (value) { setSelected(value); setWeekStart(value) } }} aria-label={t('ahead.pickDate')} />
+        <input className="ahead-picker" type="date" value={selected} onChange={event => { const value = event.target.value; if (value && !moveTo(value)) { setSelected(value); setWeekStart(value) } }} aria-label={t('ahead.pickDate')} />
       </div>
+      {movingTask && <div className="ahead-moving"><span>{t('ahead.moving', { task: movingTask.text })}</span><button type="button" onClick={() => setMoving(null)}>{t('ahead.cancel')}</button></div>}
       {isPast
         ? <p className="ahead-note">{t('ahead.pastNote')}</p>
         : <form className="task-add-form inline-add" onSubmit={submit}>
@@ -325,7 +329,7 @@ function PlanAheadDialog({ tasks, today, onAdd, onToggle, onDelete, onClose }) {
           return <div className={`task-row ${task.completed ? 'task-completed' : ''}`} key={task.id}>
             <button className="task-check" type="button" onClick={() => onToggle(task.id)} aria-label={task.completed ? t('list.markUndone') : t('list.markDone')}>{task.completed ? '✓' : ''}</button>
             <span className="task-text">{task.text}{from && <small className="task-carried" title={t('tasks.carriedFrom', { date: fmt(from, { weekday: 'short', day: 'numeric', month: 'short' }) })}>↪ {t('tasks.carried')}</small>}</span>
-            <div className="task-controls"><button type="button" className="task-control task-delete" onClick={() => onDelete(task.id)} title={t('list.delete')} aria-label={t('list.delete')}>×</button></div>
+            <div className="task-controls">{!task.completed && <button type="button" className={`task-control ${moving === task.id ? 'active' : ''}`} onClick={() => setMoving(moving === task.id ? null : task.id)} title={t('ahead.move')} aria-label={t('ahead.move')}>→</button>}<button type="button" className="task-control task-delete" onClick={() => onDelete(task.id)} title={t('list.delete')} aria-label={t('list.delete')}>×</button></div>
           </div>
         })}
       </div>
@@ -1453,6 +1457,7 @@ function App() {
     return { ...task, completed, date: completed && !keepDate && day < today ? today : day }
   }))
   const editTask = (id, text) => persistTasks(tasks.map(task => task.id === id ? { ...task, text } : task))
+  const moveTask = (id, date) => persistTasks(tasks.map(task => task.id === id ? { ...task, date } : task))
   const deleteTask = (id) => persistTasks(tasks.filter(task => task.id !== id))
   const recordHabits = (list, day) => {
     const done = list.filter(h => h.completedDate === day).length
@@ -1515,7 +1520,7 @@ function App() {
     </section>
     <div className={`sound-bar ${soundOpen ? 'is-open' : 'is-collapsed'}`}><SoundMixer expanded={soundOpen} onToggleExpanded={toggleSoundOpen} controlRef={soundControl} /></div>
     <footer className="footer">{t('app.footer')}<div><button type="button" className="footer-link" onClick={() => setAboutOpen(true)}>{t('about.link')}</button></div></footer>
-    {aheadOpen && <PlanAheadDialog tasks={tasks} today={today} onAdd={addTask} onToggle={id => toggleTask(id, true)} onDelete={deleteTask} onClose={() => setAheadOpen(false)} />}
+    {aheadOpen && <PlanAheadDialog tasks={tasks} today={today} onAdd={addTask} onToggle={id => toggleTask(id, true)} onDelete={deleteTask} onMove={moveTask} onClose={() => setAheadOpen(false)} />}
     {statsOpen && <StatsDialog pomo={pomo} habitLog={habitLog} habitsNow={habits.length} onClearHabits={clearHabitLog} onClose={() => setStatsOpen(false)} />}
     {aboutOpen && <AboutDialog onClose={() => setAboutOpen(false)} />}
     {newOpen && <WhatsNewDialog onClose={closeWhatsNew} />}

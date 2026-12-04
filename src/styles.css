@@ -893,3 +893,10 @@ body { font-family:'DM Sans','Noto Sans Devanagari','Kohinoor Devanagari','Devan
 .whatsnew-dialog { max-width:440px; }
 
 .ahead-dialog .panel-label { text-transform: uppercase; }
+
+.ahead-moving { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:8px 0 4px; padding:8px 12px; border:1px solid rgba(var(--gold-rgb),.4); border-radius:12px; background:rgba(var(--gold-rgb),.08); color:var(--cream); font-size:13px; line-height:1.4; }
+.ahead-moving button { flex:none; border:0; background:transparent; color:var(--muted); cursor:pointer; font:inherit; font-size:12px; }
+.ahead-moving button:hover { color:var(--cream); }
+.ahead-day:disabled { opacity:.35; cursor:default; }
+.ahead-list .task-controls { opacity:1; }
+.task-control.active { color:var(--gold); background:rgba(var(--gold-rgb),.12); }

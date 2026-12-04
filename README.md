@@ -23,7 +23,7 @@ Made by Jigyasa Ahuja.
 - Daily intention, habits that reset each day, tasks, brain dump
 - Tasks for any day: a "Plan ahead" window with a week strip and a date picker. Unfinished tasks
   carry over to today with a small "carried over" note, and future tasks stay out of the way
-  until their day
+  until their day. Tap the arrow on a task, then a day, to move it
 - A gentle plan for the day with editable blocks (any minute) and an optional reminder on each
   block: a bell turns on a notification and a short alarm sound at that time, every day.
   Reminders only ring while Quietly is open, in a tab or as the installed app
