@@ -28,7 +28,7 @@ Made by Jigyasa Ahuja.
   block: a bell turns on a notification and a short alarm sound at that time, every day.
   Reminders only ring while Quietly is open, in a tab or as the installed app
 - Sound mixer: synthesised rain, brown noise and forest, plus nine real recordings,
-  and your own audio files (kept in your browser only). A button saves all the recordings
+  four instrumental Christmas carols, and your own audio files (kept in your browser only). A button saves all the recordings
   on your device so they keep playing without internet
 - A small round sound button in the corner (animated bars while sound plays) with play/pause
   and an overall volume; open the full mixer when you want more
@@ -37,7 +37,7 @@ Made by Jigyasa Ahuja.
 - A short "How Quietly works" note explaining that nothing leaves your device
 - A one-time "What's new" window after major updates (it remembers on your device that you have seen it;
   new visitors do not see it)
-- 9 colour themes, 19 background photos and five slowly moving scenes (aurora, fireflies, rain, snow, embers);
+- 9 colour themes, 19 background photos and eight slowly moving scenes (aurora, fireflies, rain, snow, embers, and three Christmas ones: fairy lights, Christmas Eve, festive glow);
   the "Auto" theme adapts the colours to the background. Moving scenes pause when the tab is hidden and
   stay still if your system asks for reduced motion
 - Seven languages: English, Español, Français, Deutsch, Português, Italiano, हिन्दी
@@ -116,5 +116,5 @@ assistant and have not all been reviewed by native speakers, so corrections are 
 
 - Code: MIT, copyright Jigyasa Ahuja, see [LICENSE](LICENSE).
 - Background photos: see `public/backgrounds/CREDITS.txt` (Unsplash and Pexels, free to use and redistribute).
-- Sound recordings: see `public/sounds/CREDITS.txt` (Pixabay Content Licence and CC BY 4.0).
+- Sound recordings: see `public/sounds/CREDITS.txt` (Pixabay Content Licence, CC BY 3.0 and CC BY 4.0). Christmas music by Kevin MacLeod (incompetech.com) and Alexander Nakarada (creatorchords.com), found via chosic.com.
 - Fonts: DM Sans and Playfair Display (SIL Open Font License) via Fontsource.

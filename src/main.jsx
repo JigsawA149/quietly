@@ -478,6 +478,9 @@ const BACKGROUNDS = [
   { id: 'live-rain', category: 'living', image: '', scene: 'rain', thumb: 'repeating-linear-gradient(100deg, transparent 0 9px, rgba(190,215,225,.28) 9px 10px), linear-gradient(#0d1b22,#1b3640)' },
   { id: 'live-snow', category: 'living', image: '', scene: 'snow', thumb: 'radial-gradient(circle at 25% 30%, rgba(255,255,255,.9) 0 1.5px, transparent 3px), radial-gradient(circle at 60% 55%, rgba(255,255,255,.8) 0 2px, transparent 4px), radial-gradient(circle at 80% 25%, rgba(255,255,255,.8) 0 1.5px, transparent 3px), linear-gradient(#0f1829,#24375a)' },
   { id: 'live-embers', category: 'living', image: '', scene: 'embers', thumb: 'radial-gradient(70% 60% at 50% 100%, rgba(255,140,60,.55), transparent 70%), linear-gradient(#150b07,#2e170d)' },
+  { id: 'live-lights', category: 'christmas', image: '', scene: 'lights', thumb: 'radial-gradient(circle at 18% 38%, rgba(255,214,140,.95) 0 2px, transparent 6px), radial-gradient(circle at 38% 52%, rgba(255,100,90,.95) 0 2px, transparent 6px), radial-gradient(circle at 58% 48%, rgba(130,225,150,.95) 0 2px, transparent 6px), radial-gradient(circle at 80% 36%, rgba(255,214,140,.95) 0 2px, transparent 6px), linear-gradient(#120d16,#24151b)' },
+  { id: 'live-eve', category: 'christmas', image: '', scene: 'eve', thumb: 'radial-gradient(circle at 76% 20%, rgba(255,240,190,.95) 0 2px, transparent 8px), linear-gradient(160deg, transparent 58%, #070d1a 59%), linear-gradient(#0c1426,#22355a)' },
+  { id: 'live-glow', category: 'christmas', image: '', scene: 'glow', thumb: 'radial-gradient(circle at 25% 40%, rgba(230,70,70,.55) 0 14px, transparent 26px), radial-gradient(circle at 62% 62%, rgba(240,190,90,.55) 0 16px, transparent 28px), radial-gradient(circle at 78% 30%, rgba(90,190,120,.45) 0 12px, transparent 24px), linear-gradient(#150a0e,#2c1319)' },
   { id: 'hemlock-path', category: 'forest', image: '/backgrounds/hemlock-path.jpg' },
   { id: 'mossy-stream', category: 'forest', image: '/backgrounds/mossy-stream.jpg' },
   { id: 'candlelit-window', category: 'cozy', image: '/backgrounds/candlelit-window.jpg' },
@@ -548,6 +551,9 @@ PHOTO_PALETTES['live-fireflies'] = PHOTO_PALETTES['mossy-stream']
 PHOTO_PALETTES['live-rain'] = PHOTO_PALETTES['teal-fog']
 PHOTO_PALETTES['live-snow'] = PHOTO_PALETTES['snowfall-forest']
 PHOTO_PALETTES['live-embers'] = PHOTO_PALETTES['candlelit-window']
+PHOTO_PALETTES['live-lights'] = PHOTO_PALETTES['fireside-christmas']
+PHOTO_PALETTES['live-eve'] = PHOTO_PALETTES['snowfall-forest']
+PHOTO_PALETTES['live-glow'] = PHOTO_PALETTES['candlelit-window']
 function paletteForBackground(id) { return PHOTO_PALETTES[id] || PHOTO_PALETTES['hemlock-path'] }
 
 // Moving backgrounds, drawn with code (no video files): calm, about 30 frames a second,
@@ -558,6 +564,9 @@ const SCENE_SKY = {
   rain: ['#0c1a21', '#1a3540'],
   snow: ['#0e1727', '#243759'],
   embers: ['#140a06', '#2c160c'],
+  lights: ['#0e0a12', '#221419'],
+  eve: ['#0a1124', '#1d2e52'],
+  glow: ['#13080c', '#2b1219'],
 }
 
 function LiveBackground({ scene }) {
@@ -578,7 +587,54 @@ function LiveBackground({ scene }) {
       else if (scene === 'rain') things = Array.from({ length: Math.max(60, Math.min(220, Math.round(area / 9000))) }, () => ({ x: rand(0, width), y: rand(0, height), l: rand(12, 34), v: rand(520, 900), o: rand(0.12, 0.34) }))
       else if (scene === 'snow') things = Array.from({ length: Math.max(50, Math.min(170, Math.round(area / 12000))) }, () => ({ x: rand(0, width), y: rand(0, height), r: rand(0.8, 3), v: rand(18, 55), p: rand(0, 6.28), w: rand(0.3, 1) }))
       else if (scene === 'embers') things = Array.from({ length: Math.max(24, Math.min(80, Math.round(area / 24000))) }, () => ({ x: rand(0, width), y: rand(height * 0.4, height), r: rand(0.8, 2.2), v: rand(14, 42), p: rand(0, 6.28), life: rand(0, 1) }))
+      else if (scene === 'eve') {
+        things = Array.from({ length: Math.max(50, Math.min(150, Math.round(area / 13000))) }, () => ({ x: rand(0, width), y: rand(0, height), r: rand(0.8, 2.8), v: rand(16, 46), p: rand(0, 6.28), w: rand(0.3, 1) }))
+        seedTrees()
+      } else if (scene === 'lights') seedLights()
+      else if (scene === 'glow') things = Array.from({ length: Math.max(14, Math.min(34, Math.round(area / 55000))) }, () => ({ x: rand(0, width), y: rand(0, height), r: rand(34, 110), vx: rand(-6, 6), vy: rand(-14, -4), p: rand(0, 6.28), s: rand(0.15, 0.45), rgb: ['235,75,75', '240,190,90', '95,195,125', '255,236,200'][Math.floor(rand(0, 4))] }))
       else things = []
+    }
+
+    // Christmas Eve: dark pines drawn once into a still layer, plus a few twinkling lights on the near trees
+    let treeLayer = null, treeLights = []
+    const seedTrees = () => {
+      treeLayer = document.createElement('canvas'); treeLayer.width = Math.round(width * dpr); treeLayer.height = Math.round(height * dpr)
+      const c = treeLayer.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0)
+      treeLights = []
+      const pine = (x, base, h, colour, lit) => {
+        const w = h * 0.42
+        c.fillStyle = colour
+        for (let tier = 0; tier < 4; tier++) {
+          const top = base - h + tier * h * 0.2, bottom = base - h * (0.62 - tier * 0.2) + h * 0.2, half = w * (0.35 + tier * 0.22) / 2
+          c.beginPath(); c.moveTo(x, top); c.lineTo(x - half, bottom); c.lineTo(x + half, bottom); c.closePath(); c.fill()
+          if (lit) for (let k = 0; k < 2; k++) treeLights.push({ x: x + rand(-half * 0.6, half * 0.6), y: rand(top + (bottom - top) * 0.3, bottom - 4), p: rand(0, 6.28), s: rand(0.6, 1.4), rgb: ['255,214,140', '255,110,100', '130,225,150'][Math.floor(rand(0, 3))] })
+        }
+        c.fillRect(x - 2, base - h * 0.08, 4, h * 0.1)
+      }
+      const far = '#0f1a33', near = '#070c18'
+      c.fillStyle = far; c.beginPath(); c.moveTo(0, height); for (let x = 0; x <= width + 40; x += 40) c.lineTo(x, height * (0.86 + 0.03 * Math.sin(x * 0.004))); c.lineTo(width, height); c.closePath(); c.fill()
+      for (let x = rand(0, 40); x < width + 40; x += rand(34, 62)) pine(x, height * 0.9, rand(height * 0.12, height * 0.2), far, false)
+      c.fillStyle = near; c.beginPath(); c.moveTo(0, height); for (let x = 0; x <= width + 40; x += 40) c.lineTo(x, height * (0.95 + 0.02 * Math.sin(x * 0.006 + 2))); c.lineTo(width, height); c.closePath(); c.fill()
+      for (let x = rand(10, 90); x < width + 60; x += rand(90, 190)) pine(x, height * 1.0, rand(height * 0.22, height * 0.4), near, true)
+    }
+
+    // Fairy lights: a few drooping strings across the top, bulbs placed once along each swag
+    let swags = [], bulbs = []
+    const seedLights = () => {
+      swags = []; bulbs = []
+      const rows = [{ y: 0.07, sag: 0.075, n: 0 }, { y: 0.2, sag: 0.09, n: 1 }, { y: 0.36, sag: 0.075, n: 2 }]
+      const colours = ['255,214,140', '255,95,85', '125,225,150', '255,170,70']
+      let ci = 0
+      for (const row of rows) {
+        const count = Math.max(2, Math.round(width / (360 + row.n * 40)))
+        const span = width / count
+        for (let i = -1; i <= count; i++) {
+          const x0 = i * span + (row.n % 2 ? span * 0.5 : 0) - span * 0.25, x1 = x0 + span
+          swags.push({ x0, x1, y: row.y * height, sag: row.sag * height })
+          const bulbCount = Math.max(5, Math.round(span / 46))
+          for (let b = 1; b < bulbCount; b++) { const u = b / bulbCount; bulbs.push({ swag: swags.length - 1, u, rgb: colours[ci++ % colours.length], p: rand(0, 6.28), s: rand(0.5, 1.3) }) }
+        }
+      }
     }
 
     const resize = () => {
@@ -682,6 +738,52 @@ function LiveBackground({ scene }) {
           const fade = Math.sin(Math.min(1, e.life) * Math.PI)
           glow(e.x, e.y, 10 * e.r, '255,150,70', 0.5 * fade)
           ctx.fillStyle = `rgba(255,205,140,${0.85 * fade})`; ctx.beginPath(); ctx.arc(e.x, e.y, e.r * 0.6, 0, 6.283); ctx.fill()
+        }
+        ctx.globalCompositeOperation = 'source-over'
+      } else if (scene === 'lights') {
+        glow(width * 0.5, 0, Math.max(width, height) * 0.7, '255,170,90', 0.08)
+        const at = (s, u) => ({ x: s.x0 + (s.x1 - s.x0) * u, y: s.y + s.sag * Math.sin(u * Math.PI) + Math.sin(t * 0.3 + s.x0 * 0.01 + u * 3) * 2 })
+        ctx.strokeStyle = 'rgba(20,12,14,0.9)'; ctx.lineWidth = 1.4
+        for (const s of swags) { ctx.beginPath(); for (let k = 0; k <= 24; k++) { const q = at(s, k / 24); if (k) ctx.lineTo(q.x, q.y); else ctx.moveTo(q.x, q.y) } ctx.stroke() }
+        ctx.globalCompositeOperation = 'lighter'
+        for (const b of bulbs) {
+          const q = at(swags[b.swag], b.u)
+          const tw = 0.55 + 0.45 * Math.sin(t * b.s + b.p)
+          glow(q.x, q.y + 4, 30, b.rgb, 0.4 * tw)
+          ctx.fillStyle = `rgba(${b.rgb},${0.55 + 0.4 * tw})`; ctx.beginPath(); ctx.arc(q.x, q.y + 4, 2.6, 0, 6.283); ctx.fill()
+        }
+        ctx.globalCompositeOperation = 'source-over'
+      } else if (scene === 'eve') {
+        ctx.globalCompositeOperation = 'lighter'
+        const sx = width * 0.972, sy = height * 0.13, pulse = 0.8 + 0.2 * Math.sin(t * 0.9)
+        glow(sx, sy, Math.max(width, height) * 0.16, '255,236,180', 0.34 * pulse)
+        glow(sx, sy, 22, '255,248,220', 0.9)
+        ctx.strokeStyle = `rgba(255,244,210,${0.55 * pulse})`; ctx.lineWidth = 1.2
+        ctx.beginPath(); ctx.moveTo(sx - 30 * pulse, sy); ctx.lineTo(sx + 30 * pulse, sy); ctx.moveTo(sx, sy - 30 * pulse); ctx.lineTo(sx, sy + 30 * pulse); ctx.stroke()
+        ctx.globalCompositeOperation = 'source-over'
+        if (treeLayer) ctx.drawImage(treeLayer, 0, 0, width, height)
+        ctx.globalCompositeOperation = 'lighter'
+        for (const l of treeLights) { const tw = 0.5 + 0.5 * Math.sin(t * l.s + l.p); glow(l.x, l.y, 16, l.rgb, 0.5 * tw); ctx.fillStyle = `rgba(${l.rgb},${0.5 + 0.45 * tw})`; ctx.beginPath(); ctx.arc(l.x, l.y, 1.8, 0, 6.283); ctx.fill() }
+        ctx.globalCompositeOperation = 'source-over'
+        ctx.fillStyle = 'rgba(255,255,255,1)'
+        for (const f of things) {
+          f.p += dt * f.w; f.y += f.v * dt; f.x += Math.sin(f.p) * 12 * dt
+          if (f.y > height + 6) { f.y = -6; f.x = rand(0, width) }
+          if (f.x > width + 6) f.x = -6; if (f.x < -6) f.x = width + 6
+          ctx.globalAlpha = Math.min(0.9, 0.25 + f.r * 0.22)
+          ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.283); ctx.fill()
+        }
+        ctx.globalAlpha = 1
+      } else if (scene === 'glow') {
+        ctx.globalCompositeOperation = 'lighter'
+        for (const o of things) {
+          o.p += dt * o.s; o.x += o.vx * dt; o.y += o.vy * dt
+          if (o.y < -o.r) { o.y = height + o.r; o.x = rand(0, width) }
+          if (o.x < -o.r) o.x = width + o.r; if (o.x > width + o.r) o.x = -o.r
+          const a = 0.1 + 0.07 * Math.sin(o.p)
+          const g = ctx.createRadialGradient(o.x, o.y, 0, o.x, o.y, o.r)
+          g.addColorStop(0, `rgba(${o.rgb},${a * 0.6})`); g.addColorStop(0.8, `rgba(${o.rgb},${a})`); g.addColorStop(1, `rgba(${o.rgb},0)`)
+          ctx.fillStyle = g; ctx.beginPath(); ctx.arc(o.x, o.y, o.r, 0, 6.283); ctx.fill()
         }
         ctx.globalCompositeOperation = 'source-over'
       }
@@ -889,6 +991,10 @@ const BUNDLED_SOUNDS = [
   { key: 'fire-crackling', url: '/sounds/fire-crackling.m4a', base: 2, icon: 'fire', credit: 'Crackling fire: Jurij (soundreality), Pixabay' },
   { key: 'small-stream', url: '/sounds/small-stream.m4a', base: 1.6, icon: 'brown', credit: 'Small stream: freesound_community, Pixabay' },
   { key: 'gentle-rain', url: '/sounds/gentle-rain.m4a', base: 1.6, icon: 'rain', credit: 'Gentle rain: Dragon-Studio, Pixabay' },
+  { key: 'silent-night', music: true, url: '/sounds/silent-night.m4a', base: 1.3, icon: 'note', credit: '"Silent Night": Kevin MacLeod (incompetech.com), CC BY 4.0' },
+  { key: 'carol-of-the-bells', music: true, url: '/sounds/carol-of-the-bells.m4a', base: 1.3, icon: 'note', credit: '"Carol Of The Bells Celtic Version": Alexander Nakarada (creatorchords.com), CC BY 4.0, via chosic.com' },
+  { key: 'angels-we-have-heard', music: true, url: '/sounds/angels-we-have-heard.m4a', base: 1.3, icon: 'note', credit: '"Angels We Have Heard (piano)": Kevin MacLeod (incompetech.com), CC BY 3.0, via chosic.com' },
+  { key: 'deck-the-halls', music: true, url: '/sounds/deck-the-halls.m4a', base: 1.3, icon: 'note', credit: '"Deck the Halls A": Kevin MacLeod (incompetech.com), CC BY 3.0, via chosic.com' },
   { key: 'birdsong', url: '/sounds/birdsong.m4a', base: 1.6, icon: 'bird', credit: 'Birdsong: klankbeeld, "Lake Engelermeer", Freesound, CC BY 4.0' },
 ]
 
@@ -941,7 +1047,7 @@ function SoundMixer({ expanded, onToggleExpanded, controlRef }) {
   }, [])
   const items = [
     ...SOUND_DEFS.map(d => ({ key: d.id, name: t(`sound.${d.id}.name`), hint: t(`sound.${d.id}.hint`), base: d.base, icon: d.id, kind: 'synth' })),
-    ...BUNDLED_SOUNDS.map(d => ({ ...d, name: t(`sound.${d.key}.name`), hint: `${t(`sound.${d.key}.hint`)} · ${t('sound.recording')}`, kind: 'file' })),
+    ...BUNDLED_SOUNDS.map(d => ({ ...d, name: t(`sound.${d.key}.name`), hint: d.music ? t(`sound.${d.key}.hint`) : `${t(`sound.${d.key}.hint`)} · ${t('sound.recording')}`, kind: 'file' })),
     ...userSounds.map(u => ({ key: `user:${u.id}`, name: u.name, hint: t('sound.yours'), base: 3, icon: 'note', kind: 'user', record: u })),
   ]
   const levelOf = item => levels[item.key] ?? 0.5
@@ -1053,7 +1159,9 @@ function SoundMixer({ expanded, onToggleExpanded, controlRef }) {
       <div className="sound-group">{t('sound.groupBuiltin')}</div>
       {items.filter(i => i.kind === 'synth').map(renderRow)}
       <div className="sound-group">{t('sound.groupRecordings')}</div>
-      {items.filter(i => i.kind !== 'synth').map(renderRow)}
+      {items.filter(i => i.kind !== 'synth' && !i.music).map(renderRow)}
+      <div className="sound-group">{t('sound.groupMusic')}</div>
+      {items.filter(i => i.music).map(renderRow)}
     </div>
     <div className="sound-actions">
     {pending
