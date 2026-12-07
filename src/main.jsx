@@ -406,7 +406,7 @@ function StatsDialog({ pomo, habitLog, habitsNow, onClearHabits, onClose }) {
 // To announce a new update: change `id` and `points` below, and add the texts
 // (new.<point>.title and new.<point>.text) to every language in i18n.js.
 // People who already use Quietly see the window once; brand-new visitors do not.
-const RELEASE = { id: '2026-12-plan', points: ['planahead', 'reminders', 'minutes'] }
+const RELEASE = { id: '2026-12-christmas', points: ['christmas', 'move', 'sounds'] }
 const HAD_DATA_AT_START = (() => { try { return Object.keys(localStorage).some(key => key.startsWith('quietly_v2_')) } catch { return false } })()
 
 function WhatsNewDialog({ onClose }) {

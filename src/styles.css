@@ -900,3 +900,29 @@ body { font-family:'DM Sans','Noto Sans Devanagari','Kohinoor Devanagari','Devan
 .ahead-day:disabled { opacity:.35; cursor:default; }
 .ahead-list .task-controls { opacity:1; }
 .task-control.active { color:var(--gold); background:rgba(var(--gold-rgb),.12); }
+
+/* v3.14: the open sound panel is a small floating panel in the corner, not a full-width bar */
+.sound-bar:not(.is-collapsed) { position:fixed; left:auto; right:clamp(14px,3vw,28px); bottom:clamp(14px,3vw,28px); width:min(380px, calc(100vw - 28px)); max-width:none; margin:0; z-index:25; }
+.sound-bar:not(.is-collapsed) .panel.sound { max-height:calc(100vh - 56px); overflow-y:auto; padding:16px 16px 14px; border-radius:22px; background:linear-gradient(var(--panel), var(--panel)), var(--deep); box-shadow:0 20px 60px rgba(0,0,0,.4); scrollbar-width:thin; scrollbar-color:rgba(var(--gold-rgb),.35) transparent; }
+.sound-bar:not(.is-collapsed) .panel-heading { margin:14px 0 0; }
+.sound-bar:not(.is-collapsed) .panel-heading h2 { font-size:19px; }
+.sound-bar:not(.is-collapsed) .sound-rows { display:flex; flex-direction:column; gap:6px; margin-top:10px; max-height:min(300px, 42vh); overflow-y:auto; padding-right:4px; scrollbar-width:thin; scrollbar-color:rgba(var(--gold-rgb),.35) transparent; }
+.sound-bar:not(.is-collapsed) .sound-group { margin:8px 2px 0; }
+.sound-bar:not(.is-collapsed) .sound-row { grid-template-columns:minmax(0,1fr); padding:5px 10px 5px 6px; border-radius:12px; }
+.sound-bar:not(.is-collapsed) .sound-row.on { grid-template-columns:minmax(0,1fr) 96px; }
+.sound-bar:not(.is-collapsed) .sound-row:has(.sound-remove) { grid-template-columns:minmax(0,1fr) 26px; }
+.sound-bar:not(.is-collapsed) .sound-row.on:has(.sound-remove) { grid-template-columns:minmax(0,1fr) 84px 26px; }
+.sound-bar:not(.is-collapsed) .sound-row:not(.on) input[type="range"] { display:none; }
+.sound-bar:not(.is-collapsed) .sound-icon { width:28px; height:28px; }
+.sound-bar:not(.is-collapsed) .sound-actions { gap:8px; margin-top:12px; }
+.sound-bar:not(.is-collapsed) .sound-actions .sound-add, .sound-bar:not(.is-collapsed) .sound-offline { flex:1 1 auto; padding:8px 12px; font-size:12px; text-align:center; }
+.app-shell:has(.sound-bar:not(.is-collapsed)) { padding-bottom:0; }
+.sound-bar:not(.is-collapsed) .panel-heading { margin:10px 0 0; align-items:baseline; }
+.sound-bar:not(.is-collapsed) .panel-heading h2 { font-size:16px; }
+.sound-bar:not(.is-collapsed) .sound-row:not(.on) .sound-hint { display:none; }
+.sound-bar:not(.is-collapsed) .sound-rows { max-height:min(270px, 40vh); }
+/* no descriptions on sound rows; tighter rows */
+.sound-bar:not(.is-collapsed) .sound-hint { display:none; }
+.sound-bar:not(.is-collapsed) .sound-row { padding:3px 10px 3px 5px; border-radius:11px; }
+.sound-bar:not(.is-collapsed) .sound-icon { width:26px; height:26px; }
+.sound-bar:not(.is-collapsed) .sound-rows { gap:5px; max-height:min(280px, 40vh); }
