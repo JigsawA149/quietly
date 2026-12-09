@@ -1,3 +1,4 @@
+import './snow.js';
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { readStored, writeStored } from './storage.js'
