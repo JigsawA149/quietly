@@ -1,4 +1,4 @@
-import './snow.js';
+import { startSnow, stopSnow } from './snow.js';
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { readStored, writeStored } from './storage.js'
@@ -1426,6 +1426,7 @@ function HeaderIcon({ name }) {
     stats: <><path d="M5 20v-6" /><path d="M12 20V5" /><path d="M19 20V11" /></>,
     backgrounds: <><rect x="3" y="3" width="18" height="18" rx="3" /><circle cx="9" cy="9" r="1.8" /><path d="M21 15l-3.3-3.3a2 2 0 0 0-2.8 0L6 21" /></>,
     themes: <><path d="M12 21a9 9 0 1 1 9-9c0 2.200-1.800 3.500-4 3.500h-1.700a1.800 1.800 0 0 0-1.300 3 1.800 1.800 0 0 1-2 2.500z" /><circle cx="7.800" cy="11" r="1" fill="currentColor" stroke="none" /><circle cx="10.500" cy="7.200" r="1" fill="currentColor" stroke="none" /><circle cx="15.200" cy="7.600" r="1" fill="currentColor" stroke="none" /></>,
+    snow: <><path d="M12 3v18" /><path d="M4.2 7.5l15.6 9" /><path d="M4.2 16.5l15.6-9" /><path d="M9.5 4.5L12 6l2.5-1.5" /><path d="M9.5 19.5L12 18l2.5 1.5" /></>,
   }
   return <svg className="header-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>
 }
@@ -1596,6 +1597,12 @@ function App() {
     setSaveStatus(result.ok ? 'saved' : 'error')
   }
 
+  const [snowOn, setSnowOn] = useState(() => localStorage.getItem('quietly.snow') === 'on')
+  useEffect(() => {
+    localStorage.setItem('quietly.snow', snowOn ? 'on' : 'off')
+    if (snowOn) startSnow()
+    else stopSnow()
+  }, [snowOn])
   const selectedBackground = BACKGROUNDS.find(item => item.id === background)
   return <I18nContext.Provider value={i18n}><main className="app-shell" data-theme={theme} style={theme === 'auto' ? Object.fromEntries(Object.entries(paletteForBackground(background)).map(([key, value]) => [`--${key}`, value])) : undefined}>
     {selectedBackground?.scene && <LiveBackground scene={selectedBackground.scene} />}
@@ -1605,7 +1612,7 @@ function App() {
     <header className="topbar">
       <div className="wordmark">QUIETLY<span>.</span></div>
       <div className="top-caption">{t('app.caption')}</div>
-      <div className="header-actions"><LanguageMenu /><button className="fullscreen-button" onClick={toggleFullscreen} aria-label={isFullscreen ? t('header.fullscreenExit') : t('header.fullscreenEnter')} title={`${isFullscreen ? t('header.fullscreenExit') : t('header.fullscreenEnter')} (F)`}><HeaderIcon name={isFullscreen ? 'fullscreen-exit' : 'fullscreen-enter'} /></button><button className="stats-button" onClick={() => { setThemeOpen(false); setBackgroundOpen(false); setStatsOpen(true) }} aria-label={t('stats.tip')} title={`${t('stats.tip')} (S)`}><HeaderIcon name="stats" /></button><button className="background-button" onClick={() => { setThemeOpen(false); setStatsOpen(false); setBackgroundOpen(true) }} aria-label={t('header.backgrounds')} title={`${t('header.backgroundsTip')} (B)`}><HeaderIcon name="backgrounds" /></button><button className="settings-button" onClick={() => { setBackgroundOpen(false); setStatsOpen(false); setThemeOpen(true) }} aria-label={t('header.themes')} title={`${t('header.themesTip')} (T)`}><HeaderIcon name="themes" /></button></div>
+      <div className="header-actions"><LanguageMenu /><button className="fullscreen-button" onClick={toggleFullscreen} aria-label={isFullscreen ? t('header.fullscreenExit') : t('header.fullscreenEnter')} title={`${isFullscreen ? t('header.fullscreenExit') : t('header.fullscreenEnter')} (F)`}><HeaderIcon name={isFullscreen ? 'fullscreen-exit' : 'fullscreen-enter'} /></button><button className="stats-button" onClick={() => setSnowOn(on => !on)} aria-pressed={snowOn} aria-label="Snow" title="Snow"><HeaderIcon name="snow" /></button><button className="stats-button" onClick={() => { setThemeOpen(false); setBackgroundOpen(false); setStatsOpen(true) }} aria-label={t('stats.tip')} title={`${t('stats.tip')} (S)`}><HeaderIcon name="stats" /></button><button className="background-button" onClick={() => { setThemeOpen(false); setStatsOpen(false); setBackgroundOpen(true) }} aria-label={t('header.backgrounds')} title={`${t('header.backgroundsTip')} (B)`}><HeaderIcon name="backgrounds" /></button><button className="settings-button" onClick={() => { setBackgroundOpen(false); setStatsOpen(false); setThemeOpen(true) }} aria-label={t('header.themes')} title={`${t('header.themesTip')} (T)`}><HeaderIcon name="themes" /></button></div>
     </header>
     <section className="hero-row">
       <Clock tasks={shownTasks} habits={habits} today={today} />
