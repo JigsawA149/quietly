@@ -926,3 +926,8 @@ body { font-family:'DM Sans','Noto Sans Devanagari','Kohinoor Devanagari','Devan
 .sound-bar:not(.is-collapsed) .sound-row { padding:3px 10px 3px 5px; border-radius:11px; }
 .sound-bar:not(.is-collapsed) .sound-icon { width:26px; height:26px; }
 .sound-bar:not(.is-collapsed) .sound-rows { gap:5px; max-height:min(280px, 40vh); }
+/* Snow button glows while snow is on */
+.header-actions button[aria-pressed="true"] {
+  border-color: currentColor;
+  box-shadow: 0 0 14px rgba(255, 255, 255, 0.25);
+}
