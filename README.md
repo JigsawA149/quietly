@@ -61,7 +61,7 @@ Made by Jigyasa Ahuja.
 | M | Pause or resume your sounds (brings back the same mix) |
 | N | Show or hide the full sound mixer |
 | F | Enter or leave fullscreen |
-| C | Clock mode: only the time, full screen, over your background. Any key or click brings everything back |
+| C | Clock mode: only the time, full screen. Press M there to pause or play music; any other key or click brings everything back |
 | Esc | Close any open window (a running timer keeps running) |
 
 The shortcuts do not trigger while you are typing in a box. In fullscreen, the browser uses

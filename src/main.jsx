@@ -51,7 +51,7 @@ function Clock({ tasks = [], habits = [], today, onOpen = () => {} }) {
 
 
 /** Clock mode: only the time, over the chosen background. Any key or click leaves it. */
-function ClockMode({ pomo, onClose }) {
+function ClockMode({ pomo, onClose, onMusic }) {
   const { t, locale, hour12 } = useI18n()
   const [now, setNow] = useState(new Date())
   const [controls, setControls] = useState(true)
@@ -69,11 +69,12 @@ function ClockMode({ pomo, onClose }) {
       event.stopPropagation()
       if (Date.now() - openedAt.current < 400) return
       event.preventDefault()
+      if (event.code === 'KeyM' && !event.ctrlKey && !event.metaKey && !event.altKey) { onMusic(); return }
       onClose()
     }
     window.addEventListener('keydown', onKey, true)
     return () => window.removeEventListener('keydown', onKey, true)
-  }, [onClose])
+  }, [onClose, onMusic])
   useEffect(() => {
     let timer = window.setTimeout(() => setControls(false), 4000)
     const wake = () => { setControls(true); window.clearTimeout(timer); timer = window.setTimeout(() => setControls(false), 3000) }
@@ -112,6 +113,7 @@ function ClockMode({ pomo, onClose }) {
     {timerActive && <div className="clock-mode-timer">{pomo.running ? t('focus.running') : t('focus.paused')} · {timerText}</div>}
     <div className="clock-mode-controls" onPointerDown={event => event.stopPropagation()}>
       <span className="clock-mode-hint">{t('clock.hint')}</span>
+      <button type="button" onClick={onMusic}>{t('clock.music')}</button>
       {canWake && <button type="button" aria-pressed={awake} onClick={toggleAwake}>{t('clock.awake')}</button>}
       <button type="button" onClick={onClose}>{t('clock.leave')}</button>
     </div>
@@ -1768,7 +1770,7 @@ function App() {
     {statsOpen && <StatsDialog pomo={pomo} habitLog={habitLog} habitsNow={habits.length} onClearHabits={clearHabitLog} onClose={() => setStatsOpen(false)} />}
     {aboutOpen && <AboutDialog onClose={() => setAboutOpen(false)} />}
     {newOpen && <WhatsNewDialog onClose={closeWhatsNew} />}
-    {clockOpen && <ClockMode pomo={pomo} onClose={closeClock} />}
+    {clockOpen && <ClockMode pomo={pomo} onClose={closeClock} onMusic={() => soundControl.current?.togglePlayback()} />}
     {focusOpen && <PomodoroDialog pomo={pomo} onClose={() => setFocusOpen(false)} />}
     {themeOpen && <ThemeDialog currentTheme={theme} onSelect={chooseTheme} onClose={() => setThemeOpen(false)} />}
     {backgroundOpen && <BackgroundDialog currentBackground={background} onSelect={chooseBackground} onClose={() => setBackgroundOpen(false)} />}
