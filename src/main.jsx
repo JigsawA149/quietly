@@ -1,7 +1,7 @@
 import { startSnow, stopSnow } from './snow.js';
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { readStored, writeStored } from './storage.js'
+import { readStored, writeStored, exportBackup, importBackup, checkBackup } from './storage.js'
 import { I18nContext, LANGUAGES, detectLanguage, makeT, useI18n } from './i18n.js'
 import '@fontsource/dm-sans/400.css'
 import '@fontsource/dm-sans/500.css'
@@ -434,6 +434,34 @@ function WhatsNewDialog({ onClose }) {
 function AboutDialog({ onClose }) {
   const { t } = useI18n()
   const ref = useRef(null)
+  const fileRef = useRef(null)
+  const [dataNote, setDataNote] = useState('')
+  const [pending, setPending] = useState(null)
+  const saveBackup = () => {
+    try {
+      const blob = new Blob([JSON.stringify(exportBackup(), null, 2)], { type: 'application/json' })
+      const url = URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      link.href = url; link.download = `quietly-backup-${localDateKey()}.json`
+      document.body.appendChild(link); link.click(); link.remove()
+      setTimeout(() => URL.revokeObjectURL(url), 1000)
+      setDataNote(t('about.data.saved'))
+    } catch { setDataNote(t('about.data.bad')) }
+  }
+  const pickFile = async event => {
+    const file = event.target.files?.[0]; event.target.value = ''
+    if (!file) return
+    try {
+      if (file.size > 3000000) throw new Error('too big')
+      const backup = JSON.parse(await file.text())
+      if (!checkBackup(backup)) throw new Error('bad')
+      setPending(backup); setDataNote(t('about.data.confirm'))
+    } catch { setPending(null); setDataNote(t('about.data.bad')) }
+  }
+  const confirmRestore = () => {
+    if (!pending) return
+    if (importBackup(pending).ok) { setDataNote(t('about.data.done')); setTimeout(() => window.location.reload(), 600) } else setDataNote(t('about.data.bad'))
+  }
   useEffect(() => {
     ref.current?.focus()
     const handler = event => { if (event.key === 'Escape') onClose() }
@@ -446,6 +474,16 @@ function AboutDialog({ onClose }) {
       <h2 id="about-dialog-title">{t('about.title')}</h2><p className="dialog-description">{t('about.desc')}</p>
       <div className="about-points">
         {[1, 2, 3, 4, 5, 6].map(n => <div className="about-point" key={n}><h3>{t(`about.p${n}.title`)}</h3><p>{t(`about.p${n}.text`)}</p></div>)}
+      </div>
+      <div className="about-data">
+        <h3>{t('about.data.title')}</h3><p>{t('about.data.text')}</p>
+        <div className="about-data-actions">
+          <button type="button" onClick={saveBackup}>{t('about.data.export')}</button>
+          <button type="button" onClick={() => { setPending(null); setDataNote(''); fileRef.current?.click() }}>{t('about.data.import')}</button>
+          {pending && <button type="button" className="confirm" onClick={confirmRestore}>{t('about.data.confirmButton')}</button>}
+          <input ref={fileRef} type="file" accept="application/json,.json" onChange={pickFile} hidden />
+        </div>
+        {dataNote && <p className="about-data-note" role="status">{dataNote}</p>}
       </div>
       <div className="tasks-dialog-footer"><a className="about-github" href="https://github.com/JigsawA149/quietly" target="_blank" rel="noopener noreferrer">{t('about.github')} ↗</a><button type="button" className="close-dialog-button" onClick={onClose}>{t('dialog.done')}</button></div>
     </section>

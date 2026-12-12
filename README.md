@@ -35,6 +35,7 @@ Made by Jigyasa Ahuja.
 - A calm Stats window: focus minutes and habits for the last seven days, your current streaks and a
   total, kept only on your device and easy to clear
 - A short "How Quietly works" note explaining that nothing leaves your device
+- Save and restore a backup file of your data (in the About window), to keep it safe or move devices
 - A one-time "What's new" window after major updates (it remembers on your device that you have seen it;
   new visitors do not see it)
 - 9 colour themes, 19 background photos and eight slowly moving scenes (aurora, fireflies, rain, snow, embers, and three Christmas ones: fairy lights, Christmas Eve, festive glow);
@@ -104,6 +105,10 @@ device and browser keeps its own separate, private copy of your data.
 Tasks, notes, settings and your own sounds are saved in your browser (localStorage and IndexedDB).
 They are tied to the exact address you use, so `localhost:5173` and your hosted site are separate.
 Clearing "site data" in your browser deletes them.
+
+To keep a copy or move to another device, open **About** (the link at the bottom of the page) and use
+**Save a backup** and **Restore a backup**. The backup is a small `.json` file with your tasks, habits, notes and
+settings. Sounds you added yourself are not included, and restoring replaces what is on that device.
 
 ## Adding or fixing a translation
 

@@ -931,3 +931,13 @@ body { font-family:'DM Sans','Noto Sans Devanagari','Kohinoor Devanagari','Devan
   border-color: currentColor;
   box-shadow: 0 0 14px rgba(255, 255, 255, 0.25);
 }
+
+/* v3.15: backup and restore, inside the About window */
+.about-data { margin-top:16px; padding-top:14px; border-top:1px solid rgba(var(--tint-rgb),.1); }
+.about-data h3 { font-size:13px; font-weight:500; margin:0 0 4px; }
+.about-data p { margin:0 !important; font-size:12px !important; line-height:1.55 !important; color:var(--muted); }
+.about-data-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+.about-data-actions button { border:1px solid var(--border); background:transparent; color:var(--sage); border-radius:12px; padding:8px 14px; font:inherit; font-size:12px; cursor:pointer; }
+.about-data-actions button:hover { border-color:rgba(var(--gold-rgb),.55); color:var(--cream); }
+.about-data-actions button.confirm { border-color:rgba(var(--gold-rgb),.6); background:rgba(var(--gold-rgb),.12); color:var(--gold); }
+.about-data .about-data-note { margin-top:8px !important; color:var(--gold); }
