@@ -42,6 +42,9 @@ Made by Jigyasa Ahuja.
   the "Auto" theme adapts the colours to the background. Moving scenes pause when the tab is hidden and
   stay still if your system asks for reduced motion
 - Seven languages: English, Español, Français, Deutsch, Português, Italiano, हिन्दी
+- Clock mode (press C, or click the big clock): just the time and date over your background, like a desk clock,
+  with a small focus timer if one is running and an optional "keep screen awake" switch
+- A snowflake button in the top bar turns on gentle falling snow (off until you choose it)
 - Installable as an app, and works offline
 
 ## Keyboard shortcuts
@@ -58,6 +61,7 @@ Made by Jigyasa Ahuja.
 | M | Pause or resume your sounds (brings back the same mix) |
 | N | Show or hide the full sound mixer |
 | F | Enter or leave fullscreen |
+| C | Clock mode: only the time, full screen, over your background. Any key or click brings everything back |
 | Esc | Close any open window (a running timer keeps running) |
 
 The shortcuts do not trigger while you are typing in a box. In fullscreen, the browser uses

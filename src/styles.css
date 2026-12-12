@@ -941,3 +941,27 @@ body { font-family:'DM Sans','Noto Sans Devanagari','Kohinoor Devanagari','Devan
 .about-data-actions button:hover { border-color:rgba(var(--gold-rgb),.55); color:var(--cream); }
 .about-data-actions button.confirm { border-color:rgba(var(--gold-rgb),.6); background:rgba(var(--gold-rgb),.12); color:var(--gold); }
 .about-data .about-data-note { margin-top:8px !important; color:var(--gold); }
+
+/* v3.16: clock mode (press C or click the big clock) */
+.hero-clock .time[role="button"] { cursor:pointer; }
+.hero-clock .time[role="button"]:focus-visible { outline:1px solid rgba(var(--gold-rgb),.5); outline-offset:6px; border-radius:8px; }
+.app-shell.clock-on > :not(.live-background):not(.wallpaper):not(.wallpaper-shade):not(.ambient):not(.grain):not(.clock-mode) { visibility:hidden; }
+.clock-mode { position:fixed; inset:0; z-index:9000; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:clamp(10px,2.5vmin,28px); padding:24px; text-align:center; color:var(--cream); background:radial-gradient(ellipse at center, rgba(0,0,0,.08), rgba(0,0,0,.4)); cursor:pointer; animation:clockIn .7s ease both; }
+.clock-mode.idle { cursor:none; }
+.clock-mode-time { max-width:100%; font-family:'Playfair Display',serif; font-weight:400; font-size:clamp(88px,26vmin,420px); line-height:1; letter-spacing:-.05em; color:#efe7d4; text-shadow:0 4px 45px rgba(0,0,0,.35); }
+.clock-mode-period { margin-left:.2em; font-family:'DM Sans',sans-serif; font-size:.2em; letter-spacing:0; color:var(--sage); }
+.clock-mode-date { font-size:clamp(15px,3vmin,34px); letter-spacing:.02em; color:var(--sage); }
+.clock-mode-timer { font-size:clamp(12px,2.1vmin,22px); letter-spacing:.14em; text-transform:uppercase; color:var(--gold); opacity:.85; }
+.clock-mode-controls { position:fixed; left:50%; bottom:clamp(16px,4vmin,40px); transform:translateX(-50%); display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:10px; max-width:calc(100vw - 24px); padding:8px 12px; border-radius:16px; background:rgba(0,0,0,.38); backdrop-filter:blur(10px); font-size:12px; color:var(--sage); cursor:default; transition:opacity .6s ease; }
+.clock-mode.idle .clock-mode-controls { opacity:0; pointer-events:none; }
+.clock-mode-controls button { border:1px solid var(--border); background:transparent; color:var(--cream); border-radius:12px; padding:7px 12px; font:inherit; cursor:pointer; }
+.clock-mode-controls button:hover { border-color:rgba(var(--gold-rgb),.55); }
+.clock-mode-controls button[aria-pressed="true"] { border-color:rgba(var(--gold-rgb),.6); background:rgba(var(--gold-rgb),.14); color:var(--gold); }
+.app-shell[data-theme="paper"] .clock-mode { color:#514436; background:radial-gradient(ellipse at center, rgba(255,255,255,0), rgba(110,90,60,.14)); }
+.app-shell[data-theme="paper"] .clock-mode-time { color:#514436; text-shadow:none; }
+.app-shell[data-theme="paper"] .clock-mode-period, .app-shell[data-theme="paper"] .clock-mode-date { color:#7a6a55; }
+.app-shell[data-theme="paper"] .clock-mode-timer { color:#8a6a2f; }
+.app-shell[data-theme="paper"] .clock-mode-controls { background:rgba(255,255,255,.6); color:#514436; }
+.app-shell[data-theme="paper"] .clock-mode-controls button { color:#514436; border-color:rgba(91,75,54,.3); }
+@keyframes clockIn { from { opacity:0; } to { opacity:1; } }
+@media (prefers-reduced-motion: reduce) { .clock-mode { animation:none; } }

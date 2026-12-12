@@ -24,7 +24,7 @@ function localDateKey(date = new Date()) {
 }
 
 
-function Clock({ tasks = [], habits = [], today }) {
+function Clock({ tasks = [], habits = [], today, onOpen = () => {} }) {
   const [now, setNow] = useState(new Date())
   useEffect(() => {
     const timer = window.setInterval(() => setNow(new Date()), 1000)
@@ -42,13 +42,81 @@ function Clock({ tasks = [], habits = [], today }) {
   const glance = bits.join(' · ')
   return <section className="hero-clock panel">
     <h1>{t(greetingKey(now.getHours()))}</h1>
-    <div className="time">{clockText}<span className="time-period">{period}</span></div>
+    <div className="time" role="button" tabIndex={0} title={t('clock.open')} aria-label={`${clockText} ${period}. ${t('clock.open')}`} onClick={onOpen} onKeyDown={event => { if (event.key === 'Enter') onOpen() }}>{clockText}<span className="time-period">{period}</span></div>
     <div className="date">{now.toLocaleDateString(locale, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}</div>
     {glance && <div className="glance">{glance}</div>}
   </section>
 }
 
 
+
+/** Clock mode: only the time, over the chosen background. Any key or click leaves it. */
+function ClockMode({ pomo, onClose }) {
+  const { t, locale, hour12 } = useI18n()
+  const [now, setNow] = useState(new Date())
+  const [controls, setControls] = useState(true)
+  const [awake, setAwake] = useState(() => readStored('clock-awake', false).value === true)
+  const openedAt = useRef(Date.now())
+  const lock = useRef(null)
+  const canWake = typeof navigator !== 'undefined' && 'wakeLock' in navigator
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(new Date()), 1000)
+    return () => window.clearInterval(id)
+  }, [])
+  useEffect(() => {
+    const onKey = event => {
+      if (event.repeat || ['Shift', 'Control', 'Alt', 'Meta', 'CapsLock', 'Fn'].includes(event.key)) return
+      event.stopPropagation()
+      if (Date.now() - openedAt.current < 400) return
+      event.preventDefault()
+      onClose()
+    }
+    window.addEventListener('keydown', onKey, true)
+    return () => window.removeEventListener('keydown', onKey, true)
+  }, [onClose])
+  useEffect(() => {
+    let timer = window.setTimeout(() => setControls(false), 4000)
+    const wake = () => { setControls(true); window.clearTimeout(timer); timer = window.setTimeout(() => setControls(false), 3000) }
+    window.addEventListener('pointermove', wake)
+    return () => { window.clearTimeout(timer); window.removeEventListener('pointermove', wake) }
+  }, [])
+  useEffect(() => {
+    if (!awake || !canWake) return undefined
+    let cancelled = false
+    const grab = async () => {
+      try {
+        const sentinel = await navigator.wakeLock.request('screen')
+        if (cancelled) { sentinel.release().catch(() => {}); return }
+        lock.current = sentinel
+      } catch { /* not allowed right now (for example on low battery); the clock still works */ }
+    }
+    grab()
+    const onVisible = () => { if (document.visibilityState === 'visible') grab() }
+    document.addEventListener('visibilitychange', onVisible)
+    return () => {
+      cancelled = true
+      document.removeEventListener('visibilitychange', onVisible)
+      Promise.resolve(lock.current?.release?.()).catch(() => {})
+      lock.current = null
+    }
+  }, [awake, canWake])
+  const toggleAwake = () => { const next = !awake; setAwake(next); writeStored('clock-awake', next) }
+  const minuteText = String(now.getMinutes()).padStart(2, '0')
+  const clockText = hour12 ? `${now.getHours() % 12 || 12}:${minuteText}` : `${String(now.getHours()).padStart(2, '0')}:${minuteText}`
+  const period = hour12 ? t(now.getHours() >= 12 ? 'time.pm' : 'time.am') : ''
+  const timerActive = pomo.running || (pomo.remaining > 0 && pomo.remaining < pomo.total)
+  const timerText = `${String(Math.floor(pomo.remaining / 60)).padStart(2, '0')}:${String(pomo.remaining % 60).padStart(2, '0')}`
+  return <div className={`clock-mode ${controls ? '' : 'idle'}`} role="dialog" aria-modal="true" aria-label={t('clock.open')} onPointerDown={() => { if (Date.now() - openedAt.current > 400) onClose() }}>
+    <div className="clock-mode-time">{clockText}<span className="clock-mode-period">{period}</span></div>
+    <div className="clock-mode-date">{now.toLocaleDateString(locale, { weekday: 'long', month: 'long', day: 'numeric' })}</div>
+    {timerActive && <div className="clock-mode-timer">{pomo.running ? t('focus.running') : t('focus.paused')} · {timerText}</div>}
+    <div className="clock-mode-controls" onPointerDown={event => event.stopPropagation()}>
+      <span className="clock-mode-hint">{t('clock.hint')}</span>
+      {canWake && <button type="button" aria-pressed={awake} onClick={toggleAwake}>{t('clock.awake')}</button>}
+      <button type="button" onClick={onClose}>{t('clock.leave')}</button>
+    </div>
+  </div>
+}
 
 function usePomodoro(t) {
   const tRef = useRef(t)
@@ -407,7 +475,7 @@ function StatsDialog({ pomo, habitLog, habitsNow, onClearHabits, onClose }) {
 // To announce a new update: change `id` and `points` below, and add the texts
 // (new.<point>.title and new.<point>.text) to every language in i18n.js.
 // People who already use Quietly see the window once; brand-new visitors do not.
-const RELEASE = { id: '2026-12-christmas', points: ['christmas', 'move', 'sounds'] }
+const RELEASE = { id: '2026-12-clock', points: ['snow', 'backup', 'clock'] }
 const HAD_DATA_AT_START = (() => { try { return Object.keys(localStorage).some(key => key.startsWith('quietly_v2_')) } catch { return false } })()
 
 function WhatsNewDialog({ onClose }) {
@@ -1514,6 +1582,8 @@ function App() {
   const soundControl = useRef(null)
   const toggleSoundOpen = () => setSoundOpen(open => { writeStored('sound-expanded', !open); return !open })
   const [focusOpen, setFocusOpen] = useState(false)
+  const [clockOpen, setClockOpen] = useState(false)
+  const fsByClock = useRef(false)
   const pomo = usePomodoro(t)
   const openTimerRef = useRef(null)
   openTimerRef.current = () => { if (!pomo.running && (pomo.remaining >= pomo.total || pomo.remaining <= 0)) pomo.start(); setFocusOpen(true) }
@@ -1533,9 +1603,28 @@ function App() {
       else await document.documentElement.requestFullscreen()
     } catch (error) { console.warn('Fullscreen could not be toggled:', error) }
   }
+  const openClock = () => {
+    if (focusOpen || aboutOpen || aheadOpen || newOpen || themeOpen || backgroundOpen || statsOpen) return
+    setClockOpen(true)
+    if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+      fsByClock.current = true
+      try { document.documentElement.requestFullscreen().catch(() => { fsByClock.current = false }) } catch { fsByClock.current = false }
+    }
+  }
+  const closeClock = () => {
+    setClockOpen(false)
+    if (fsByClock.current && document.fullscreenElement) { try { document.exitFullscreen().catch(() => {}) } catch { /* already out */ } }
+    fsByClock.current = false
+  }
+  useEffect(() => {
+    if (!clockOpen) return undefined
+    const onFullscreen = () => { if (!document.fullscreenElement && fsByClock.current) { fsByClock.current = false; setClockOpen(false) } }
+    document.addEventListener('fullscreenchange', onFullscreen)
+    return () => document.removeEventListener('fullscreenchange', onFullscreen)
+  }, [clockOpen])
   useEffect(() => {
     const onKey = event => {
-      if (event.ctrlKey || event.metaKey || event.altKey || event.repeat) return
+      if (event.ctrlKey || event.metaKey || event.altKey || event.repeat || clockOpen) return
       const el = event.target
       if (el && el.closest && el.closest('input, textarea, select, [contenteditable="true"]')) return
       if (focusOpen || aboutOpen || aheadOpen || newOpen) return
@@ -1545,12 +1634,13 @@ function App() {
       else if (event.code === 'KeyT') { setBackgroundOpen(false); setStatsOpen(false); setThemeOpen(open => !open) }
       else if (event.code === 'KeyS') { setBackgroundOpen(false); setThemeOpen(false); setStatsOpen(open => !open) }
       else if (event.code === 'KeyF') toggleFullscreen()
+      else if (event.code === 'KeyC') openClock()
       else if (event.code === 'KeyM') { if (!themeOpen && !backgroundOpen && !statsOpen && soundControl.current) soundControl.current.togglePlayback() }
       else if (event.code === 'KeyN') { if (!themeOpen && !backgroundOpen && !statsOpen) toggleSoundOpen() }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [focusOpen, themeOpen, backgroundOpen, aboutOpen, statsOpen, aheadOpen, newOpen])
+  }, [focusOpen, themeOpen, backgroundOpen, aboutOpen, statsOpen, aheadOpen, newOpen, clockOpen])
   useEffect(() => {
     const bars = { forest:'#102017', paper:'#ded2c0', midnight:'#182233', rose:'#2c222b', sage:'#222d27', amber:'#2d2319', lavender:'#272335', coastal:'#1f2c32' }
     const color = theme === 'auto' ? paletteForBackground(background).deep : (bars[theme] || bars.forest)
@@ -1642,7 +1732,7 @@ function App() {
     else stopSnow()
   }, [snowOn])
   const selectedBackground = BACKGROUNDS.find(item => item.id === background)
-  return <I18nContext.Provider value={i18n}><main className="app-shell" data-theme={theme} style={theme === 'auto' ? Object.fromEntries(Object.entries(paletteForBackground(background)).map(([key, value]) => [`--${key}`, value])) : undefined}>
+  return <I18nContext.Provider value={i18n}><main className={`app-shell${clockOpen ? ' clock-on' : ''}`} data-theme={theme} style={theme === 'auto' ? Object.fromEntries(Object.entries(paletteForBackground(background)).map(([key, value]) => [`--${key}`, value])) : undefined}>
     {selectedBackground?.scene && <LiveBackground scene={selectedBackground.scene} />}
     {selectedBackground?.image && <div className="wallpaper" style={{ backgroundImage: `url("${selectedBackground.image}")` }} aria-hidden="true" />}
     {selectedBackground?.image && <div className="wallpaper-shade" aria-hidden="true" />}
@@ -1653,7 +1743,7 @@ function App() {
       <div className="header-actions"><LanguageMenu /><button className="fullscreen-button" onClick={toggleFullscreen} aria-label={isFullscreen ? t('header.fullscreenExit') : t('header.fullscreenEnter')} title={`${isFullscreen ? t('header.fullscreenExit') : t('header.fullscreenEnter')} (F)`}><HeaderIcon name={isFullscreen ? 'fullscreen-exit' : 'fullscreen-enter'} /></button><button className="stats-button" onClick={() => setSnowOn(on => !on)} aria-pressed={snowOn} aria-label={t('snow.tip')} title={t('snow.tip')}><HeaderIcon name="snow" /></button><button className="stats-button" onClick={() => { setThemeOpen(false); setBackgroundOpen(false); setStatsOpen(true) }} aria-label={t('stats.tip')} title={`${t('stats.tip')} (S)`}><HeaderIcon name="stats" /></button><button className="background-button" onClick={() => { setThemeOpen(false); setStatsOpen(false); setBackgroundOpen(true) }} aria-label={t('header.backgrounds')} title={`${t('header.backgroundsTip')} (B)`}><HeaderIcon name="backgrounds" /></button><button className="settings-button" onClick={() => { setBackgroundOpen(false); setStatsOpen(false); setThemeOpen(true) }} aria-label={t('header.themes')} title={`${t('header.themesTip')} (T)`}><HeaderIcon name="themes" /></button></div>
     </header>
     <section className="hero-row">
-      <Clock tasks={shownTasks} habits={habits} today={today} />
+      <Clock tasks={shownTasks} habits={habits} today={today} onOpen={openClock} />
       <div className="hero-side">
         <QuoteOfTheDay />
         <InlineNote label={t('today.label')} title={t('today.title')} value={intention} onChange={handleIntentionChange} onClear={handleClear} placeholder={t('today.placeholder')} rows={2} maxLength={500} status={saveStatus} className="intention" />
@@ -1678,6 +1768,7 @@ function App() {
     {statsOpen && <StatsDialog pomo={pomo} habitLog={habitLog} habitsNow={habits.length} onClearHabits={clearHabitLog} onClose={() => setStatsOpen(false)} />}
     {aboutOpen && <AboutDialog onClose={() => setAboutOpen(false)} />}
     {newOpen && <WhatsNewDialog onClose={closeWhatsNew} />}
+    {clockOpen && <ClockMode pomo={pomo} onClose={closeClock} />}
     {focusOpen && <PomodoroDialog pomo={pomo} onClose={() => setFocusOpen(false)} />}
     {themeOpen && <ThemeDialog currentTheme={theme} onSelect={chooseTheme} onClose={() => setThemeOpen(false)} />}
     {backgroundOpen && <BackgroundDialog currentBackground={background} onSelect={chooseBackground} onClose={() => setBackgroundOpen(false)} />}
