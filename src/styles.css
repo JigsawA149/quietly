@@ -945,7 +945,7 @@ body { font-family:'DM Sans','Noto Sans Devanagari','Kohinoor Devanagari','Devan
 /* v3.16: clock mode (press C or click the big clock) */
 .hero-clock .time[role="button"] { cursor:pointer; }
 .hero-clock .time[role="button"]:focus-visible { outline:1px solid rgba(var(--gold-rgb),.5); outline-offset:6px; border-radius:8px; }
-.app-shell.clock-on > :not(.live-background):not(.wallpaper):not(.wallpaper-shade):not(.ambient):not(.grain):not(.clock-mode) { visibility:hidden; }
+.app-shell.clock-on > :not(.live-background):not(.wallpaper):not(.wallpaper-video):not(.wallpaper-shade):not(.ambient):not(.grain):not(.clock-mode) { visibility:hidden; }
 .clock-mode { position:fixed; inset:0; z-index:9000; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:clamp(10px,2.5vmin,28px); padding:24px; text-align:center; color:var(--cream); background:radial-gradient(ellipse at center, rgba(0,0,0,.08), rgba(0,0,0,.4)); cursor:pointer; animation:clockIn .7s ease both; }
 .clock-mode.idle { cursor:none; }
 .clock-mode-time { max-width:100%; font-family:'Playfair Display',serif; font-weight:400; font-size:clamp(88px,26vmin,420px); line-height:1; letter-spacing:-.05em; color:#efe7d4; text-shadow:0 4px 45px rgba(0,0,0,.35); }
@@ -965,3 +965,150 @@ body { font-family:'DM Sans','Noto Sans Devanagari','Kohinoor Devanagari','Devan
 .app-shell[data-theme="paper"] .clock-mode-controls button { color:#514436; border-color:rgba(91,75,54,.3); }
 @keyframes clockIn { from { opacity:0; } to { opacity:1; } }
 @media (prefers-reduced-motion: reduce) { .clock-mode { animation:none; } }
+
+/* v3.17: background picker with a category menu on the left */
+.background-dialog { width:min(100%,900px); }
+.background-layout { display:grid; grid-template-columns:190px minmax(0,1fr); gap:22px; margin-top:16px; align-items:start; }
+.background-layout .background-categories { flex-direction:column; flex-wrap:nowrap; gap:4px; margin:0; position:sticky; top:84px; }
+.background-layout .background-category { text-align:left; border-radius:12px; padding:10px 14px; border-color:transparent; background:transparent; font-size:13px; }
+.background-layout .background-category:hover { background:rgba(var(--gold-rgb),.07); border-color:transparent; }
+.background-layout .background-category.active { background:rgba(var(--gold-rgb),.14); border-color:rgba(var(--gold-rgb),.45); }
+.background-layout .background-options { margin:0 0 20px; }
+@media(max-width:720px) {
+  .background-layout { grid-template-columns:minmax(0,1fr); gap:12px; }
+  .background-layout .background-categories { flex-direction:row; flex-wrap:nowrap; overflow-x:auto; position:static; padding-bottom:6px; scrollbar-width:thin; }
+  .background-layout .background-category { flex:0 0 auto; border-radius:999px; border-color:var(--border); white-space:nowrap; padding:8px 12px; }
+}
+
+/* v3.17: four more light themes */
+/* light theme: Oat Milk */
+.app-shell[data-theme="oat"] { --cream:#4b463f; --sage:#6f6a60; --gold:#7d6d4c; --muted:#716b5f; --panel:rgba(238,232,219,.62); --border:rgba(75,70,55,.16); --deep:#f1ebdf; --dialog-a:#faf6ed; --dialog-b:#e9e1d1; color:var(--cream); background:radial-gradient(ellipse at 50% 7%,#fcf9f2 0%,#f3eee2 55%,#e5ddcd 100%); }
+.app-shell[data-theme="oat"] .ambient-one { background:#d8cfba; opacity:.2; }
+.app-shell[data-theme="oat"] .ambient-two { background:#c4b79b; opacity:.12; }
+.app-shell[data-theme="oat"] .panel { background:rgba(238,232,219,.68); box-shadow:0 12px 34px rgba(70,60,40,.08),inset 0 1px 0 rgba(255,255,255,.35); }
+.app-shell[data-theme="oat"] .intention { background:linear-gradient(145deg,rgba(235,228,213,.82),rgba(222,213,196,.66)); }
+.app-shell[data-theme="oat"] .focus { background:linear-gradient(145deg,rgba(235,228,213,.8),rgba(222,213,196,.68)); }
+.app-shell[data-theme="oat"] .panel:hover { background:rgba(244,239,227,.88); }
+.app-shell[data-theme="oat"] .time { color:#4b463f; text-shadow:none; }
+.app-shell[data-theme="oat"] .hero-note { color:#6a655a; }
+.app-shell[data-theme="oat"] .footer { color:#858074; }
+.app-shell[data-theme="oat"] .dialog-backdrop { background:rgba(45,40,28,.36); }
+.app-shell[data-theme="oat"] .intention-dialog, .app-shell[data-theme="oat"] .tasks-dialog { background:linear-gradient(145deg,#faf6ed,#e9e1d1); color:#4b463f; border-color:rgba(75,70,55,.2); }
+.app-shell[data-theme="oat"] .dialog-description, .app-shell[data-theme="oat"] .save-status, .app-shell[data-theme="oat"] .tasks-dialog-footer { color:#716b5f; }
+.app-shell[data-theme="oat"] .dialog-close { color:#6f6a60; }
+.app-shell[data-theme="oat"] .intention-input, .app-shell[data-theme="oat"] .task-add-form input { color:#4b463f; background:rgba(255,255,255,.38); border-color:rgba(75,70,55,.18); }
+.app-shell[data-theme="oat"] .theme-option, .app-shell[data-theme="oat"] .background-option { background:rgba(255,255,255,.2); }
+.app-shell[data-theme="oat"] .about-point h3 { color:#4b463f; }
+.app-shell[data-theme="oat"] .about-point p { color:#716b5f; }
+.app-shell[data-theme="oat"] .stats-week-total, .app-shell[data-theme="oat"] .stats-card-value, .app-shell[data-theme="oat"] .stats-col.today .stats-day { color:#4b463f; }
+.app-shell[data-theme="oat"] .stats-card { background:rgba(255,255,255,.35); }
+.app-shell[data-theme="oat"] .stats-link:hover, .app-shell[data-theme="oat"] .stats-link:focus-visible { color:#4b463f; }
+.app-shell[data-theme="oat"] .sound-strip-now, .app-shell[data-theme="oat"] .sound-pop .sound-strip-now { color:#4b463f; }
+.app-shell[data-theme="oat"] .topbar { background:linear-gradient(rgba(250,246,237,.86), rgba(250,246,237,.66)); }
+.app-shell[data-theme="oat"] .ahead-picker { color-scheme:light; }
+.app-shell[data-theme="oat"] .clock-mode { color:#4b463f; background:radial-gradient(ellipse at center, rgba(255,255,255,0), rgba(75,70,55,.14)); }
+.app-shell[data-theme="oat"] .clock-mode-time { color:#4b463f; text-shadow:none; }
+.app-shell[data-theme="oat"] .clock-mode-period, .app-shell[data-theme="oat"] .clock-mode-date { color:#6f6a60; }
+.app-shell[data-theme="oat"] .clock-mode-timer { color:#7d6d4c; }
+.app-shell[data-theme="oat"] .clock-mode-controls { background:rgba(255,255,255,.6); color:#4b463f; }
+.app-shell[data-theme="oat"] .clock-mode-controls button { color:#4b463f; border-color:rgba(75,70,55,.3); }
+
+/* light theme: Blush */
+.app-shell[data-theme="blush"] { --cream:#5b4047; --sage:#7d6168; --gold:#96576a; --muted:#80646b; --panel:rgba(243,221,222,.62); --border:rgba(110,60,70,.16); --deep:#f6e4e4; --dialog-a:#fbebea; --dialog-b:#efd3d4; color:var(--cream); background:radial-gradient(ellipse at 50% 7%,#fef7f6 0%,#f8e8e8 55%,#ecd3d4 100%); }
+.app-shell[data-theme="blush"] .ambient-one { background:#e2b9bc; opacity:.2; }
+.app-shell[data-theme="blush"] .ambient-two { background:#d49aa3; opacity:.12; }
+.app-shell[data-theme="blush"] .panel { background:rgba(243,221,222,.68); box-shadow:0 12px 34px rgba(110,50,60,.08),inset 0 1px 0 rgba(255,255,255,.35); }
+.app-shell[data-theme="blush"] .intention { background:linear-gradient(145deg,rgba(242,218,219,.82),rgba(230,200,202,.66)); }
+.app-shell[data-theme="blush"] .focus { background:linear-gradient(145deg,rgba(242,218,219,.8),rgba(230,200,202,.68)); }
+.app-shell[data-theme="blush"] .panel:hover { background:rgba(248,230,231,.88); }
+.app-shell[data-theme="blush"] .time { color:#5b4047; text-shadow:none; }
+.app-shell[data-theme="blush"] .hero-note { color:#795c63; }
+.app-shell[data-theme="blush"] .footer { color:#9a7f86; }
+.app-shell[data-theme="blush"] .dialog-backdrop { background:rgba(70,35,42,.36); }
+.app-shell[data-theme="blush"] .intention-dialog, .app-shell[data-theme="blush"] .tasks-dialog { background:linear-gradient(145deg,#fbebea,#efd3d4); color:#5b4047; border-color:rgba(110,60,70,.2); }
+.app-shell[data-theme="blush"] .dialog-description, .app-shell[data-theme="blush"] .save-status, .app-shell[data-theme="blush"] .tasks-dialog-footer { color:#80646b; }
+.app-shell[data-theme="blush"] .dialog-close { color:#7d6168; }
+.app-shell[data-theme="blush"] .intention-input, .app-shell[data-theme="blush"] .task-add-form input { color:#5b4047; background:rgba(255,255,255,.38); border-color:rgba(110,60,70,.18); }
+.app-shell[data-theme="blush"] .theme-option, .app-shell[data-theme="blush"] .background-option { background:rgba(255,255,255,.2); }
+.app-shell[data-theme="blush"] .about-point h3 { color:#5b4047; }
+.app-shell[data-theme="blush"] .about-point p { color:#80646b; }
+.app-shell[data-theme="blush"] .stats-week-total, .app-shell[data-theme="blush"] .stats-card-value, .app-shell[data-theme="blush"] .stats-col.today .stats-day { color:#5b4047; }
+.app-shell[data-theme="blush"] .stats-card { background:rgba(255,255,255,.35); }
+.app-shell[data-theme="blush"] .stats-link:hover, .app-shell[data-theme="blush"] .stats-link:focus-visible { color:#5b4047; }
+.app-shell[data-theme="blush"] .sound-strip-now, .app-shell[data-theme="blush"] .sound-pop .sound-strip-now { color:#5b4047; }
+.app-shell[data-theme="blush"] .topbar { background:linear-gradient(rgba(251,235,234,.86), rgba(251,235,234,.66)); }
+.app-shell[data-theme="blush"] .ahead-picker { color-scheme:light; }
+.app-shell[data-theme="blush"] .clock-mode { color:#5b4047; background:radial-gradient(ellipse at center, rgba(255,255,255,0), rgba(110,60,70,.14)); }
+.app-shell[data-theme="blush"] .clock-mode-time { color:#5b4047; text-shadow:none; }
+.app-shell[data-theme="blush"] .clock-mode-period, .app-shell[data-theme="blush"] .clock-mode-date { color:#7d6168; }
+.app-shell[data-theme="blush"] .clock-mode-timer { color:#96576a; }
+.app-shell[data-theme="blush"] .clock-mode-controls { background:rgba(255,255,255,.6); color:#5b4047; }
+.app-shell[data-theme="blush"] .clock-mode-controls button { color:#5b4047; border-color:rgba(110,60,70,.3); }
+
+/* light theme: Sky */
+.app-shell[data-theme="sky"] { --cream:#36495c; --sage:#5b7083; --gold:#46759a; --muted:#62778a; --panel:rgba(218,231,241,.62); --border:rgba(50,80,110,.16); --deep:#e2edf5; --dialog-a:#eef5fa; --dialog-b:#d6e5f0; color:var(--cream); background:radial-gradient(ellipse at 50% 7%,#f6fafd 0%,#e6f0f7 55%,#d1e1ed 100%); }
+.app-shell[data-theme="sky"] .ambient-one { background:#b7cfe2; opacity:.2; }
+.app-shell[data-theme="sky"] .ambient-two { background:#8fb2cf; opacity:.12; }
+.app-shell[data-theme="sky"] .panel { background:rgba(218,231,241,.68); box-shadow:0 12px 34px rgba(40,70,100,.08),inset 0 1px 0 rgba(255,255,255,.35); }
+.app-shell[data-theme="sky"] .intention { background:linear-gradient(145deg,rgba(214,228,240,.82),rgba(198,216,232,.66)); }
+.app-shell[data-theme="sky"] .focus { background:linear-gradient(145deg,rgba(214,228,240,.8),rgba(198,216,232,.68)); }
+.app-shell[data-theme="sky"] .panel:hover { background:rgba(228,239,247,.88); }
+.app-shell[data-theme="sky"] .time { color:#36495c; text-shadow:none; }
+.app-shell[data-theme="sky"] .hero-note { color:#52667a; }
+.app-shell[data-theme="sky"] .footer { color:#75899b; }
+.app-shell[data-theme="sky"] .dialog-backdrop { background:rgba(28,45,62,.36); }
+.app-shell[data-theme="sky"] .intention-dialog, .app-shell[data-theme="sky"] .tasks-dialog { background:linear-gradient(145deg,#eef5fa,#d6e5f0); color:#36495c; border-color:rgba(50,80,110,.2); }
+.app-shell[data-theme="sky"] .dialog-description, .app-shell[data-theme="sky"] .save-status, .app-shell[data-theme="sky"] .tasks-dialog-footer { color:#62778a; }
+.app-shell[data-theme="sky"] .dialog-close { color:#5b7083; }
+.app-shell[data-theme="sky"] .intention-input, .app-shell[data-theme="sky"] .task-add-form input { color:#36495c; background:rgba(255,255,255,.38); border-color:rgba(50,80,110,.18); }
+.app-shell[data-theme="sky"] .theme-option, .app-shell[data-theme="sky"] .background-option { background:rgba(255,255,255,.2); }
+.app-shell[data-theme="sky"] .about-point h3 { color:#36495c; }
+.app-shell[data-theme="sky"] .about-point p { color:#62778a; }
+.app-shell[data-theme="sky"] .stats-week-total, .app-shell[data-theme="sky"] .stats-card-value, .app-shell[data-theme="sky"] .stats-col.today .stats-day { color:#36495c; }
+.app-shell[data-theme="sky"] .stats-card { background:rgba(255,255,255,.35); }
+.app-shell[data-theme="sky"] .stats-link:hover, .app-shell[data-theme="sky"] .stats-link:focus-visible { color:#36495c; }
+.app-shell[data-theme="sky"] .sound-strip-now, .app-shell[data-theme="sky"] .sound-pop .sound-strip-now { color:#36495c; }
+.app-shell[data-theme="sky"] .topbar { background:linear-gradient(rgba(238,245,250,.86), rgba(238,245,250,.66)); }
+.app-shell[data-theme="sky"] .ahead-picker { color-scheme:light; }
+.app-shell[data-theme="sky"] .clock-mode { color:#36495c; background:radial-gradient(ellipse at center, rgba(255,255,255,0), rgba(50,80,110,.14)); }
+.app-shell[data-theme="sky"] .clock-mode-time { color:#36495c; text-shadow:none; }
+.app-shell[data-theme="sky"] .clock-mode-period, .app-shell[data-theme="sky"] .clock-mode-date { color:#5b7083; }
+.app-shell[data-theme="sky"] .clock-mode-timer { color:#46759a; }
+.app-shell[data-theme="sky"] .clock-mode-controls { background:rgba(255,255,255,.6); color:#36495c; }
+.app-shell[data-theme="sky"] .clock-mode-controls button { color:#36495c; border-color:rgba(50,80,110,.3); }
+
+/* light theme: Matcha */
+.app-shell[data-theme="matcha"] { --cream:#3d4a39; --sage:#627058; --gold:#5f7d3d; --muted:#667460; --panel:rgba(224,232,205,.62); --border:rgba(60,80,45,.16); --deep:#e8eed9; --dialog-a:#f1f5e6; --dialog-b:#dbe5c4; color:var(--cream); background:radial-gradient(ellipse at 50% 7%,#f8faf1 0%,#ebf0dc 55%,#d9e2c4 100%); }
+.app-shell[data-theme="matcha"] .ambient-one { background:#c3d1a3; opacity:.2; }
+.app-shell[data-theme="matcha"] .ambient-two { background:#a2b87a; opacity:.12; }
+.app-shell[data-theme="matcha"] .panel { background:rgba(224,232,205,.68); box-shadow:0 12px 34px rgba(55,75,40,.08),inset 0 1px 0 rgba(255,255,255,.35); }
+.app-shell[data-theme="matcha"] .intention { background:linear-gradient(145deg,rgba(222,231,202,.82),rgba(205,218,180,.66)); }
+.app-shell[data-theme="matcha"] .focus { background:linear-gradient(145deg,rgba(222,231,202,.8),rgba(205,218,180,.68)); }
+.app-shell[data-theme="matcha"] .panel:hover { background:rgba(232,239,216,.88); }
+.app-shell[data-theme="matcha"] .time { color:#3d4a39; text-shadow:none; }
+.app-shell[data-theme="matcha"] .hero-note { color:#59664f; }
+.app-shell[data-theme="matcha"] .footer { color:#7d8a74; }
+.app-shell[data-theme="matcha"] .dialog-backdrop { background:rgba(35,48,28,.36); }
+.app-shell[data-theme="matcha"] .intention-dialog, .app-shell[data-theme="matcha"] .tasks-dialog { background:linear-gradient(145deg,#f1f5e6,#dbe5c4); color:#3d4a39; border-color:rgba(60,80,45,.2); }
+.app-shell[data-theme="matcha"] .dialog-description, .app-shell[data-theme="matcha"] .save-status, .app-shell[data-theme="matcha"] .tasks-dialog-footer { color:#667460; }
+.app-shell[data-theme="matcha"] .dialog-close { color:#627058; }
+.app-shell[data-theme="matcha"] .intention-input, .app-shell[data-theme="matcha"] .task-add-form input { color:#3d4a39; background:rgba(255,255,255,.38); border-color:rgba(60,80,45,.18); }
+.app-shell[data-theme="matcha"] .theme-option, .app-shell[data-theme="matcha"] .background-option { background:rgba(255,255,255,.2); }
+.app-shell[data-theme="matcha"] .about-point h3 { color:#3d4a39; }
+.app-shell[data-theme="matcha"] .about-point p { color:#667460; }
+.app-shell[data-theme="matcha"] .stats-week-total, .app-shell[data-theme="matcha"] .stats-card-value, .app-shell[data-theme="matcha"] .stats-col.today .stats-day { color:#3d4a39; }
+.app-shell[data-theme="matcha"] .stats-card { background:rgba(255,255,255,.35); }
+.app-shell[data-theme="matcha"] .stats-link:hover, .app-shell[data-theme="matcha"] .stats-link:focus-visible { color:#3d4a39; }
+.app-shell[data-theme="matcha"] .sound-strip-now, .app-shell[data-theme="matcha"] .sound-pop .sound-strip-now { color:#3d4a39; }
+.app-shell[data-theme="matcha"] .topbar { background:linear-gradient(rgba(241,245,230,.86), rgba(241,245,230,.66)); }
+.app-shell[data-theme="matcha"] .ahead-picker { color-scheme:light; }
+.app-shell[data-theme="matcha"] .clock-mode { color:#3d4a39; background:radial-gradient(ellipse at center, rgba(255,255,255,0), rgba(60,80,45,.14)); }
+.app-shell[data-theme="matcha"] .clock-mode-time { color:#3d4a39; text-shadow:none; }
+.app-shell[data-theme="matcha"] .clock-mode-period, .app-shell[data-theme="matcha"] .clock-mode-date { color:#627058; }
+.app-shell[data-theme="matcha"] .clock-mode-timer { color:#5f7d3d; }
+.app-shell[data-theme="matcha"] .clock-mode-controls { background:rgba(255,255,255,.6); color:#3d4a39; }
+.app-shell[data-theme="matcha"] .clock-mode-controls button { color:#3d4a39; border-color:rgba(60,80,45,.3); }
+
+/* v3.17: a looping video background */
+.wallpaper-video { position:fixed; inset:0; width:100%; height:100%; object-fit:cover; z-index:0; pointer-events:none; }
+@media (max-width:700px) { .wallpaper-video { object-position:40% center; } }

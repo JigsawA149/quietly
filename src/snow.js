@@ -1,10 +1,10 @@
 // snow.js — gentle falling snow for Quietly
 
 // ⭐ SETTINGS — play with these numbers!
-const FLAKE_COUNT = 80;   // how many snowflakes
-const MAX_SIZE = 3;       // biggest flake size (pixels)
+const FLAKE_COUNT = 120;   // how many snowflakes
+const MAX_SIZE = 3.5;       // biggest flake size (pixels)
 const SPEED = 0.3;        // how fast they fall
-const COLOR = 'rgba(255, 255, 255, 0.8)'; // white, 80% visible
+const COLOR = 'rgba(255, 255, 255, 0.7)'; // white, 70% visible
 
 let canvas = null;     // the snow layer (null = no snow right now)
 let animationId = null;

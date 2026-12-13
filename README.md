@@ -38,7 +38,8 @@ Made by Jigyasa Ahuja.
 - Save and restore a backup file of your data (in the About window), to keep it safe or move devices
 - A one-time "What's new" window after major updates (it remembers on your device that you have seen it;
   new visitors do not see it)
-- 9 colour themes, 19 background photos and eight slowly moving scenes (aurora, fireflies, rain, snow, embers, and three Christmas ones: fairy lights, Christmas Eve, festive glow);
+- 13 colour themes (five of them light: Warm Paper, Oat Milk, Blush, Sky, Matcha), 19 background photos and eight slowly moving scenes (aurora, fireflies, rain, snow, embers, and three Christmas ones: fairy lights, Christmas Eve, festive glow);
+  the background picker has a category menu on the side and remembers the category you were last in;
   the "Auto" theme adapts the colours to the background. Moving scenes pause when the tab is hidden and
   stay still if your system asks for reduced motion
 - Seven languages: English, Español, Français, Deutsch, Português, Italiano, हिन्दी

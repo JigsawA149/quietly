@@ -309,6 +309,10 @@ const THEMES = [
   { id: 'auto', colors: ['#29352f','#405249','#a6b7a5','#e5e8dc'] },
   { id: 'forest', colors: ['#18372b','#2d4938','#bda26a','#e8dfc9'] },
   { id: 'paper', colors: ['#ede5d5','#dcd0bb','#9b8060','#514436'] },
+  { id: 'oat', colors: ['#f3eee2', '#e1d8c6', '#8a7a5a', '#4b463f'] },
+  { id: 'blush', colors: ['#f8e8e8', '#eccdd0', '#b0707f', '#5b4047'] },
+  { id: 'sky', colors: ['#e6f0f7', '#c9dcec', '#5d8db3', '#36495c'] },
+  { id: 'matcha', colors: ['#ebf0dc', '#d3dfba', '#7b9a55', '#3d4a39'] },
   { id: 'midnight', colors: ['#202b3d','#2d3d55','#829cc4','#e0e7f0'] },
   { id: 'rose', colors: ['#392b35','#503d4b','#b58fa3','#f0dfe8'] },
   { id: 'sage', colors: ['#28342e','#3e5146','#9fb5a1','#e2e9dc'] },
@@ -477,7 +481,7 @@ function StatsDialog({ pomo, habitLog, habitsNow, onClearHabits, onClose }) {
 // To announce a new update: change `id` and `points` below, and add the texts
 // (new.<point>.title and new.<point>.text) to every language in i18n.js.
 // People who already use Quietly see the window once; brand-new visitors do not.
-const RELEASE = { id: '2026-12-clock', points: ['snow', 'backup', 'clock'] }
+const RELEASE = { id: '2026-12-palettes', points: ['palettes', 'picker'] }
 const HAD_DATA_AT_START = (() => { try { return Object.keys(localStorage).some(key => key.startsWith('quietly_v2_')) } catch { return false } })()
 
 function WhatsNewDialog({ onClose }) {
@@ -590,30 +594,36 @@ const BACKGROUNDS = [
   { id: 'live-lights', category: 'christmas', image: '', scene: 'lights', thumb: 'radial-gradient(circle at 18% 38%, rgba(255,214,140,.95) 0 2px, transparent 6px), radial-gradient(circle at 38% 52%, rgba(255,100,90,.95) 0 2px, transparent 6px), radial-gradient(circle at 58% 48%, rgba(130,225,150,.95) 0 2px, transparent 6px), radial-gradient(circle at 80% 36%, rgba(255,214,140,.95) 0 2px, transparent 6px), linear-gradient(#120d16,#24151b)' },
   { id: 'live-eve', category: 'christmas', image: '', scene: 'eve', thumb: 'radial-gradient(circle at 76% 20%, rgba(255,240,190,.95) 0 2px, transparent 8px), linear-gradient(160deg, transparent 58%, #070d1a 59%), linear-gradient(#0c1426,#22355a)' },
   { id: 'live-glow', category: 'christmas', image: '', scene: 'glow', thumb: 'radial-gradient(circle at 25% 40%, rgba(230,70,70,.55) 0 14px, transparent 26px), radial-gradient(circle at 62% 62%, rgba(240,190,90,.55) 0 16px, transparent 28px), radial-gradient(circle at 78% 30%, rgba(90,190,120,.45) 0 12px, transparent 24px), linear-gradient(#150a0e,#2c1319)' },
-  { id: 'hemlock-path', category: 'forest', image: '/backgrounds/hemlock-path.jpg' },
-  { id: 'mossy-stream', category: 'forest', image: '/backgrounds/mossy-stream.jpg' },
+  { id: 'hemlock-path', category: 'nature', image: '/backgrounds/hemlock-path.jpg' },
+  { id: 'mossy-stream', category: 'nature', image: '/backgrounds/mossy-stream.jpg' },
   { id: 'candlelit-window', category: 'cozy', image: '/backgrounds/candlelit-window.jpg' },
   { id: 'reading-corner', category: 'cozy', image: '/backgrounds/reading-corner.jpg' },
   { id: 'window-nook', category: 'cozy', image: '/backgrounds/window-nook.jpg' },
-  { id: 'rainy-evening', category: 'rain', image: '/backgrounds/rainy-evening.jpg' },
-  { id: 'teal-fog', category: 'rain', image: '/backgrounds/teal-fog.jpg' },
-  { id: 'loch-dusk', category: 'moody', image: '/backgrounds/loch-dusk.jpg' },
-  { id: 'skye-cottage', category: 'highlands', image: '/backgrounds/skye-cottage.jpg' },
-  { id: 'golden-loch', category: 'highlands', image: '/backgrounds/golden-loch.jpg' },
-  { id: 'snowfall-forest', category: 'winter', image: '/backgrounds/snowfall-forest.jpg' },
-  { id: 'snowy-path', category: 'winter', image: '/backgrounds/snowy-path.jpg' },
+  { id: 'rainy-evening', category: 'weather', image: '/backgrounds/rainy-evening.jpg' },
+  { id: 'teal-fog', category: 'weather', image: '/backgrounds/teal-fog.jpg' },
+  { id: 'loch-dusk', category: 'nature', image: '/backgrounds/loch-dusk.jpg' },
+  { id: 'skye-cottage', category: 'nature', image: '/backgrounds/skye-cottage.jpg' },
+  { id: 'golden-loch', category: 'nature', image: '/backgrounds/golden-loch.jpg' },
+  { id: 'snowfall-forest', category: 'weather', image: '/backgrounds/snowfall-forest.jpg' },
+  { id: 'snowy-path', category: 'weather', image: '/backgrounds/snowy-path.jpg' },
   { id: 'fireside-christmas', category: 'christmas', image: '/backgrounds/fireside-christmas.jpg' },
   { id: 'gothic-christmas', category: 'christmas', image: '/backgrounds/gothic-christmas.jpg' },
-  { id: 'long-library', category: 'academia', image: '/backgrounds/long-library.jpg' },
-  { id: 'arched-window-study', category: 'academia', image: '/backgrounds/arched-window-study.jpg' },
-  { id: 'candlelit-parlour', category: 'academia', image: '/backgrounds/candlelit-parlour.jpg' },
-  { id: 'lantern-courtyard', category: 'gothic', image: '/backgrounds/lantern-courtyard.jpg' },
+  { id: 'long-library', category: 'dark', image: '/backgrounds/long-library.jpg' },
+  { id: 'arched-window-study', category: 'dark', image: '/backgrounds/arched-window-study.jpg' },
+  { id: 'candlelit-parlour', category: 'dark', image: '/backgrounds/candlelit-parlour.jpg' },
+  { id: 'lantern-courtyard', category: 'dark', image: '/backgrounds/lantern-courtyard.jpg' },
 ]
 
 function BackgroundDialog({ currentBackground, onSelect, onClose }) {
   const { t } = useI18n()
-  const [category, setCategory] = useState('all')
   const categories = ['all', ...new Set(BACKGROUNDS.map(item => item.category))]
+  const [category, setCategory] = useState(() => {
+    const saved = readStored('bg-category', null).value
+    if (categories.includes(saved)) return saved
+    const current = BACKGROUNDS.find(item => item.id === currentBackground)
+    return current && categories.includes(current.category) ? current.category : 'all'
+  })
+  const chooseCategory = item => { setCategory(item); writeStored('bg-category', item) }
   const visibleBackgrounds = category === 'all' ? BACKGROUNDS : BACKGROUNDS.filter(item => item.category === category)
   useEffect(() => {
     const handler = event => { if (event.key === 'Escape') onClose() }
@@ -624,11 +634,20 @@ function BackgroundDialog({ currentBackground, onSelect, onClose }) {
     <section className="tasks-dialog background-dialog" role="dialog" aria-modal="true" aria-labelledby="background-dialog-title">
       <div className="dialog-topline"><div className="panel-label">{t('bg.label')}</div><button type="button" className="dialog-close" onClick={onClose} aria-label={t('bg.close')}>×</button></div>
       <h2 id="background-dialog-title">{t('bg.title')}</h2><p className="dialog-description">{t('bg.desc')}</p>
-      <div className="background-categories" role="group" aria-label={t('bg.categories')}>{categories.map(item => <button type="button" key={item} className={`background-category ${category === item ? 'active' : ''}`} onClick={() => setCategory(item)}>{t(`cat.${item}`)}</button>)}</div>
-      <div className="background-options">{visibleBackgrounds.map(item => <button type="button" key={item.id} className={`background-option ${currentBackground === item.id ? 'selected' : ''}`} onClick={() => onSelect(item.id)} aria-pressed={currentBackground === item.id}>
-        <span className="background-thumb" style={item.image ? { backgroundImage: `linear-gradient(rgba(10,18,14,.18),rgba(10,18,14,.3)), url("${item.image}")` } : item.thumb ? { backgroundImage: item.thumb } : undefined}><span>{item.id === 'none' ? 'QUIETLY' : ''}</span></span>
-        <span className="background-option-name">{t(`bg.${item.id}.name`)}</span><span className="background-option-mood">{t(`bg.${item.id}.mood`)}</span>{currentBackground === item.id && <span className="theme-selected">{t('bg.selected')}</span>}
-      </button>)}</div>
+      <div className="background-layout">
+        <div className="background-categories" role="group" aria-label={t('bg.categories')} onKeyDown={event => {
+          const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[event.key]
+          if (!step) return
+          event.preventDefault(); event.stopPropagation()
+          const next = (categories.indexOf(category) + step + categories.length) % categories.length
+          chooseCategory(categories[next])
+          const buttons = event.currentTarget.querySelectorAll('button'); window.setTimeout(() => buttons[next]?.focus(), 0)
+        }}>{categories.map(item => <button type="button" key={item} aria-pressed={category === item} className={`background-category ${category === item ? 'active' : ''}`} onClick={() => chooseCategory(item)}>{t(`cat.${item}`)}</button>)}</div>
+        <div className="background-options">{visibleBackgrounds.map(item => <button type="button" key={item.id} className={`background-option ${currentBackground === item.id ? 'selected' : ''}`} onClick={() => onSelect(item.id)} aria-pressed={currentBackground === item.id}>
+          <span className="background-thumb" style={item.image ? { backgroundImage: `linear-gradient(rgba(10,18,14,.18),rgba(10,18,14,.3)), url("${item.image}")` } : item.thumb ? { background: item.thumb } : undefined}><span>{item.id === 'none' ? 'QUIETLY' : ''}</span></span>
+          <span className="background-option-name">{t(`bg.${item.id}.name`)}</span><span className="background-option-mood">{t(`bg.${item.id}.mood`)}</span>{currentBackground === item.id && <span className="theme-selected">{t('bg.selected')}</span>}
+        </button>)}</div>
+      </div>
       <div className="tasks-dialog-footer"><span>{t('bg.saved')}</span><button type="button" className="close-dialog-button" onClick={onClose}>{t('dialog.done')}</button></div>
     </section>
   </div>
@@ -1644,7 +1663,7 @@ function App() {
     return () => window.removeEventListener('keydown', onKey)
   }, [focusOpen, themeOpen, backgroundOpen, aboutOpen, statsOpen, aheadOpen, newOpen, clockOpen])
   useEffect(() => {
-    const bars = { forest:'#102017', paper:'#ded2c0', midnight:'#182233', rose:'#2c222b', sage:'#222d27', amber:'#2d2319', lavender:'#272335', coastal:'#1f2c32' }
+    const bars = { forest:'#102017', paper:'#ded2c0', oat:'#e9e1d1', blush:'#efd3d4', sky:'#d6e5f0', matcha:'#dbe5c4', midnight:'#182233', rose:'#2c222b', sage:'#222d27', amber:'#2d2319', lavender:'#272335', coastal:'#1f2c32' }
     const color = theme === 'auto' ? paletteForBackground(background).deep : (bars[theme] || bars.forest)
     let meta = document.querySelector('meta[name="theme-color"]')
     if (!meta) { meta = document.createElement('meta'); meta.name = 'theme-color'; document.head.appendChild(meta) }
@@ -1737,6 +1756,7 @@ function App() {
   return <I18nContext.Provider value={i18n}><main className={`app-shell${clockOpen ? ' clock-on' : ''}`} data-theme={theme} style={theme === 'auto' ? Object.fromEntries(Object.entries(paletteForBackground(background)).map(([key, value]) => [`--${key}`, value])) : undefined}>
     {selectedBackground?.scene && <LiveBackground scene={selectedBackground.scene} />}
     {selectedBackground?.image && <div className="wallpaper" style={{ backgroundImage: `url("${selectedBackground.image}")` }} aria-hidden="true" />}
+    {selectedBackground?.video && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches && <video className="wallpaper-video" src={selectedBackground.video} poster={selectedBackground.image} autoPlay muted loop playsInline preload="auto" aria-hidden="true" tabIndex={-1} />}
     {selectedBackground?.image && <div className="wallpaper-shade" aria-hidden="true" />}
     <div className="ambient ambient-one"/><div className="ambient ambient-two"/><div className="grain" />
     <header className="topbar">
