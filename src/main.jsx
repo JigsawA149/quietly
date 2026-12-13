@@ -1,4 +1,5 @@
 import { startSnow, stopSnow } from './snow.js';
+import { startFog, stopFog, setFogPaused } from './fog.js';
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { readStored, writeStored, exportBackup, importBackup, checkBackup } from './storage.js'
@@ -1554,12 +1555,13 @@ function HeaderIcon({ name }) {
     backgrounds: <><rect x="3" y="3" width="18" height="18" rx="3" /><circle cx="9" cy="9" r="1.8" /><path d="M21 15l-3.3-3.3a2 2 0 0 0-2.8 0L6 21" /></>,
     themes: <><path d="M12 21a9 9 0 1 1 9-9c0 2.200-1.800 3.500-4 3.500h-1.700a1.800 1.800 0 0 0-1.300 3 1.800 1.800 0 0 1-2 2.500z" /><circle cx="7.800" cy="11" r="1" fill="currentColor" stroke="none" /><circle cx="10.500" cy="7.200" r="1" fill="currentColor" stroke="none" /><circle cx="15.200" cy="7.600" r="1" fill="currentColor" stroke="none" /></>,
     snow: <><path d="M12 3v18" /><path d="M4.2 7.5l15.6 9" /><path d="M4.2 16.5l15.6-9" /><path d="M9.5 4.5L12 6l2.5-1.5" /><path d="M9.5 19.5L12 18l2.5 1.5" /></>,
+        atmos: <><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z" /></>,
   }
   return <svg className="header-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>
 }
 
 function LanguageMenu() {
-  const { t, lang, setLang } = useI18n()
+  const { t, lang, setLang, hour12, setTimeFormat } = useI18n()
   const [open, setOpen] = useState(false)
   const ref = useRef(null)
   useEffect(() => {
@@ -1576,13 +1578,38 @@ function LanguageMenu() {
     </button>
     {open && <div className="language-pop" role="listbox" aria-label={t('header.language')}>
       {LANGUAGES.map(item => <button type="button" role="option" aria-selected={item.code === lang} key={item.code} lang={item.code} className={item.code === lang ? 'selected' : ''} onClick={() => { setLang(item.code); setOpen(false) }}>{item.label}{item.code === lang && <span aria-hidden="true"> ✓</span>}</button>)}
+      <div role="separator" style={{ height: 1, background: 'var(--border)', margin: '4px 6px' }} />
+      {[['12', true], ['24', false]].map(([value, is12]) => <button type="button" role="option" aria-selected={hour12 === is12} key={value} className={hour12 === is12 ? 'selected' : ''} onClick={() => setTimeFormat(value)}>{t('time.format' + value)}{hour12 === is12 && <span aria-hidden="true"> ✓</span>}</button>)}
+    </div>}
+  </div>
+}
+
+function AtmosphereMenu({ items }) {
+  const { t } = useI18n()
+  const [open, setOpen] = useState(false)
+  const ref = useRef(null)
+  useEffect(() => {
+    if (!open) return
+    const onDown = event => { if (ref.current && !ref.current.contains(event.target)) setOpen(false) }
+    const onKey = event => { if (event.key === 'Escape') setOpen(false) }
+    document.addEventListener('mousedown', onDown)
+    window.addEventListener('keydown', onKey)
+    return () => { document.removeEventListener('mousedown', onDown); window.removeEventListener('keydown', onKey) }
+  }, [open])
+  return <div className="language-menu" ref={ref}>
+    <button type="button" className="stats-button" onClick={() => setOpen(o => !o)} aria-haspopup="true" aria-expanded={open} aria-label={t('atmos.tip')} title={t('atmos.tip')}>
+      <HeaderIcon name="atmos" />
+    </button>
+    {open && <div className="language-pop">
+      {items.map(item => <button type="button" key={item.key} aria-pressed={item.on} className={item.on ? 'selected' : ''} onClick={item.toggle}>{t(item.label)}{item.on && <span aria-hidden="true"> ✓</span>}</button>)}
     </div>}
   </div>
 }
 
 function App() {
   const [lang, setLangState] = useState(() => { const saved = readStored('language', null).value; return LANGUAGES.some(item => item.code === saved) ? saved : detectLanguage() })
-  const i18n = useMemo(() => { const info = LANGUAGES.find(item => item.code === lang) || LANGUAGES[0]; return { lang, t: makeT(lang), locale: info.locale, hour12: info.hour12, setLang: code => { setLangState(code); writeStored('language', code) } } }, [lang])
+  const [timeFormat, setTimeFormatState] = useState(() => { const saved = readStored('time-format', 'auto').value; return saved === '12' || saved === '24' ? saved : 'auto' })
+  const i18n = useMemo(() => { const info = LANGUAGES.find(item => item.code === lang) || LANGUAGES[0]; return { lang, t: makeT(lang), locale: info.locale, hour12: timeFormat === '12' ? true : timeFormat === '24' ? false : info.hour12, setTimeFormat: value => { setTimeFormatState(value); writeStored('time-format', value) }, setLang: code => { setLangState(code); writeStored('language', code) } } }, [lang, timeFormat])
   const t = i18n.t
   useEffect(() => { document.documentElement.lang = lang }, [lang])
   const [theme, setTheme] = useState(() => { const saved = readStored('theme', 'forest').value; return THEMES.some(item => item.id === saved) ? saved : 'forest' })
@@ -1752,6 +1779,16 @@ function App() {
     if (snowOn) startSnow()
     else stopSnow()
   }, [snowOn])
+
+    const [fogOn, setFogOn] = useState(() => localStorage.getItem('quietly.fog') === 'on')
+  useEffect(() => {
+    localStorage.setItem('quietly.fog', fogOn ? 'on' : 'off')
+    if (fogOn) startFog()
+    else stopFog()
+  }, [fogOn])
+
+  useEffect(() => { setFogPaused(clockOpen || focusOpen) }, [clockOpen, focusOpen])
+
   const selectedBackground = BACKGROUNDS.find(item => item.id === background)
   return <I18nContext.Provider value={i18n}><main className={`app-shell${clockOpen ? ' clock-on' : ''}`} data-theme={theme} style={theme === 'auto' ? Object.fromEntries(Object.entries(paletteForBackground(background)).map(([key, value]) => [`--${key}`, value])) : undefined}>
     {selectedBackground?.scene && <LiveBackground scene={selectedBackground.scene} />}
@@ -1762,7 +1799,7 @@ function App() {
     <header className="topbar">
       <div className="wordmark">QUIETLY<span>.</span></div>
       <div className="top-caption">{t('app.caption')}</div>
-      <div className="header-actions"><LanguageMenu /><button className="fullscreen-button" onClick={toggleFullscreen} aria-label={isFullscreen ? t('header.fullscreenExit') : t('header.fullscreenEnter')} title={`${isFullscreen ? t('header.fullscreenExit') : t('header.fullscreenEnter')} (F)`}><HeaderIcon name={isFullscreen ? 'fullscreen-exit' : 'fullscreen-enter'} /></button><button className="stats-button" onClick={() => setSnowOn(on => !on)} aria-pressed={snowOn} aria-label={t('snow.tip')} title={t('snow.tip')}><HeaderIcon name="snow" /></button><button className="stats-button" onClick={() => { setThemeOpen(false); setBackgroundOpen(false); setStatsOpen(true) }} aria-label={t('stats.tip')} title={`${t('stats.tip')} (S)`}><HeaderIcon name="stats" /></button><button className="background-button" onClick={() => { setThemeOpen(false); setStatsOpen(false); setBackgroundOpen(true) }} aria-label={t('header.backgrounds')} title={`${t('header.backgroundsTip')} (B)`}><HeaderIcon name="backgrounds" /></button><button className="settings-button" onClick={() => { setBackgroundOpen(false); setStatsOpen(false); setThemeOpen(true) }} aria-label={t('header.themes')} title={`${t('header.themesTip')} (T)`}><HeaderIcon name="themes" /></button></div>
+      <div className="header-actions"><LanguageMenu /><button className="fullscreen-button" onClick={toggleFullscreen} aria-label={isFullscreen ? t('header.fullscreenExit') : t('header.fullscreenEnter')} title={`${isFullscreen ? t('header.fullscreenExit') : t('header.fullscreenEnter')} (F)`}><HeaderIcon name={isFullscreen ? 'fullscreen-exit' : 'fullscreen-enter'} /></button><AtmosphereMenu items={[{ key: 'snow', label: 'snow.tip', on: snowOn, toggle: () => setSnowOn(on => !on) }, { key: 'fog', label: 'fog.tip', on: fogOn, toggle: () => setFogOn(on => !on) }]} /><button className="stats-button" onClick={() => { setThemeOpen(false); setBackgroundOpen(false); setStatsOpen(true) }} aria-label={t('stats.tip')} title={`${t('stats.tip')} (S)`}><HeaderIcon name="stats" /></button><button className="background-button" onClick={() => { setThemeOpen(false); setStatsOpen(false); setBackgroundOpen(true) }} aria-label={t('header.backgrounds')} title={`${t('header.backgroundsTip')} (B)`}><HeaderIcon name="backgrounds" /></button><button className="settings-button" onClick={() => { setBackgroundOpen(false); setStatsOpen(false); setThemeOpen(true) }} aria-label={t('header.themes')} title={`${t('header.themesTip')} (T)`}><HeaderIcon name="themes" /></button></div>
     </header>
     <section className="hero-row">
       <Clock tasks={shownTasks} habits={habits} today={today} onOpen={openClock} />

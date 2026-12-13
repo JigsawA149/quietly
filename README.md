@@ -43,9 +43,13 @@ Made by Jigyasa Ahuja.
   the "Auto" theme adapts the colours to the background. Moving scenes pause when the tab is hidden and
   stay still if your system asks for reduced motion
 - Seven languages: English, Español, Français, Deutsch, Português, Italiano, हिन्दी
+- 12-hour or 24-hour clock: each language starts with its usual format, and you can choose either one at the
+  bottom of the language menu (your choice is remembered)
 - Clock mode (press C, or click the big clock): just the time and date over your background, like a desk clock,
   with a small focus timer if one is running and an optional "keep screen awake" switch
-- A snowflake button in the top bar turns on gentle falling snow (off until you choose it)
+- An Atmosphere (cloud) button in the top bar with switches for gentle falling snow and fog. Both are off until you
+  choose them. With fog on, the window slowly fogs up after a few quiet minutes; wipe it clear with your cursor, or
+  shake the mouse to clear it all. The fog stays away in clock mode and on the focus screen, and the two effects can stack
 - Installable as an app, and works offline
 
 ## Keyboard shortcuts
