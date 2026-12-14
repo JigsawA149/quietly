@@ -1112,3 +1112,5 @@ body { font-family:'DM Sans','Noto Sans Devanagari','Kohinoor Devanagari','Devan
 /* v3.17: a looping video background */
 .wallpaper-video { position:fixed; inset:0; width:100%; height:100%; object-fit:cover; z-index:0; pointer-events:none; }
 @media (max-width:700px) { .wallpaper-video { object-position:40% center; } }
+
+html:has(.clock-on, .dialog-backdrop) { overflow: hidden; }
